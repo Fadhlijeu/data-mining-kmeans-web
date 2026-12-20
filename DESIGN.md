@@ -7,24 +7,26 @@ description: Visual design system, tokens, typography, and component craft guard
 
 ## Aesthetic Direction
 
-Calm, beginner-friendly, casual analytics workbench synthesizing:
-1. **ClustVis**: Left parameter rail + sequential staged navigation + clean CSV upload & validation.
-2. **Orange Data Mining**: Airy hollow-ring scatter plot with floating legend, clean `K` selector, and horizontal Silhouette score bars (`bigger is better`) beside the Elbow curve.
-3. **Dataiku DSS**: Plain-language **Cluster Identity Card** (`% higher / lower than average`), soft diverging blue-to-coral score Heatmap, and grouped bar/radar cluster profile views.
+Warm, beginner-friendly **Tactile Skeuomorphic Lab Notebook & Instrument Console** synthesizing:
+1. **ClustVis**: Left conditional parameter deck + sequential segmented workflow bar + CSV upload tray.
+2. **Orange Data Mining**: Airy hollow-ring scatter plot inside a millimeter-grid recessed optical plate, clean `K` selector, and recessed horizontal Silhouette gauge bars (`bigger is better`) beside the Elbow curve.
+3. **Dataiku DSS + Research Conclusion Sheet**: Plain-language **Cluster Identity Card**, soft diverging score Heatmap, grouped profile views, and a dedicated **Post-Clustering Conclusion & Action Panel** (`ConclusionPanel.tsx`) grounded in Fauji & Farokhah (2025).
 
-- **Core Posture**: Generous whitespace (`#F9FAFB` canvas, `#FFFFFF` panels, `1px solid #E5E7EB` borders), progressive disclosure for technical metrics (`Info Teknis`, `Opsi Lanjutan`, `Detail Statistik`), and tabular numerals.
+- **Core Posture**: Warm alabaster-linen workspace (`#EAE4D7`), raised ivory cardstock (`#FFFFFF` -> `#F7F3EA` with specular top highlights and bevel borders `#CFC6B4`), carved stoneware wells (`#E5DEC9` -> `#EFE9DC`), tactile 3D enameled pushbuttons (`.skeuo-btn`, `.skeuo-btn-primary`, `.skeuo-btn-emerald`), physical studio slider faders (`.skeuo-slider`), high-contrast ink (`>= 4.5:1`), and tabular numerals.
 - **Iconography**: Crisp `lucide-react` icons exclusively.
 
 ## Design Tokens
 
-| Token | Role | Value |
+| Token / Class | Role | Value |
 | :--- | :--- | :--- |
-| `--color-bg` | Primary viewport ground | `#F9FAFB` |
-| `--color-surface` | Panels & tables | `#FFFFFF` |
-| `--color-border` | Subtle dividers | `#E5E7EB` |
-| `--color-text` | Primary foreground ink | `#111827` |
-| `--color-text-muted` | Secondary labels & captions | `#6B7280` |
-| `--color-accent` | Primary actions & active step pills | `#2563EB` |
+| `--desk-bg` | Primary linen desk ground | `#EAE4D7` |
+| `--paper-top` / `--paper-bottom` | Raised cardstock gradient | `#FFFFFF` → `#F7F3EA` |
+| `--well-top` / `--well-bottom` | Recessed metric & tab tray | `#E6DFD0` → `#EFEAE0` |
+| `--border-bevel` | Bevel divider & trim | `#CFC6B4` |
+| `--ink-primary` | Primary ink (high contrast) | `#1F242D` |
+| `--ink-secondary` | Secondary labels & captions | `#534D42` |
+| `.skeuo-btn-primary` | Sapphire enameled primary CTA | `#2E60C8` → `#1B449E` |
+| `.skeuo-btn-emerald` | Forest emerald sample/confirm CTA | `#147A58` → `#0D5D42` |
 | `--color-heatmap-low` | Below global mean (`-2σ`) | `#2563EB` |
 | `--color-heatmap-high` | Above global mean (`+2σ`) | `#EA580C` |
 

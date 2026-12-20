@@ -3,7 +3,7 @@
 > Active working state for the next engineering session. Keep concise and current; move shipped history to [`CHANGELOG.md`](CHANGELOG.md).
 
 - **Last Updated**: 2026-12-20
-- **Current Milestone**: M5 — Visual Hierarchy, Responsive Scatter, Privacy & CI E2E Complete
+- **Current Milestone**: M6 — Tactile Skeuomorphic UI & Post-Clustering Conclusion Engine Complete
 - **Branch / Remote**: `main` (`https://github.com/Fadhlijeu/data-mining-kmeans-web`)
 
 ---
@@ -12,8 +12,9 @@
 
 - [x] Real K-Means++, Elbow Method, Silhouette Score, DBI, Jacobi PCA, and Dataiku profile engine in `src/core/` + `src/workers/clustering.worker.ts`.
 - [x] Bundled `public/datasets/student_scores.csv` (1,990 preprocessed rows × 17 cols, 0 missing values, 7 score attributes) and Elbow-first default workflow (`K = 2..10`).
-- [x] Responsive `ResizeObserver` + touch-ready `ScatterPlotCanvas`, single-source Sidebar feature controls, clear page headings & analytical narrative across all 4 stages, accessible `<button>` cluster selectors, sticky-left Members table, unified sensitive-column exclusion in preview + CSV export, worker race-condition cancellation, and dataset content fingerprinting.
-- [x] Playwright E2E walkthrough (`scripts/e2e.mjs`) wired into GitHub Actions CI (`.github/workflows/ci.yml`).
+- [x] Post-clustering research conclusion engine (`src/core/conclusionBuilder.ts`) & UI capstone (`src/components/ConclusionPanel.tsx`) answering *"Setelah clustering diapakan?"* via ascending tier ranking, subject difficulty ranking (adapted from Fauji & Farokhah, 2025), non-score lifestyle factor comparison, one-click tier auto-labeling, and copyable bilingual presentation script.
+- [x] Tactile Skeuomorphic design system (`src/index.css`) across header, sidebar, DataStage, OptimalKStage, ScatterPlotCanvas, ProfileCharts, ResultsStage, and MembersExportStage with WCAG-safe contrast and clean responsive behavior (`390x844` mobile & `1440x900` desktop).
+- [x] Playwright E2E walkthrough (`scripts/e2e.mjs`) wired into GitHub Actions CI (`.github/workflows/ci.yml`), including full verification of ConclusionPanel & auto-labeling.
 
 ## Active Blockers & Open Decisions
 

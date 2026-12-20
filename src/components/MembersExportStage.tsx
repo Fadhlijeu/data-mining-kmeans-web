@@ -157,32 +157,32 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
       {/* Page Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#111827]">
+          <h2 className="text-xl font-bold tracking-tight text-[#1F242D]">
             {t.membersStage.pageTitle}
           </h2>
-          <p className="mt-1 text-sm text-[#4B5563]">
+          <p className="mt-1 text-sm text-[#534D42]">
             {t.membersStage.pageSubtitle}{' '}
-            <span className="font-mono-num text-xs text-[#6B7280]">
+            <span className="font-mono-num text-xs text-[#6E6759]">
               ({formatInt(result.rowIndices.length)} {t.rowsShort} · K = {result.config.k})
             </span>
           </p>
           {result.silhouetteSampled && (
-            <p className="mt-1 text-xs text-[#92400E]">{t.membersStage.sampledNotice}</p>
+            <p className="mt-1 text-xs font-medium text-[#92400E]">{t.membersStage.sampledNotice}</p>
           )}
         </div>
       </header>
 
-      {/* Cohesive Export Action Group + Sensitive Data Switch */}
-      <section className="bg-white border border-[#E5E7EB] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-[#374151] mr-1">
+      {/* Cohesive Tactile Export Action Deck + Sensitive Data Switch */}
+      <section className="skeuo-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#534D42] mr-1">
             {t.membersStage.exportGroupLabel}
           </span>
-          <div className="inline-flex flex-wrap rounded-lg border border-[#E5E7EB] overflow-hidden divide-x divide-[#E5E7EB]">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleExportFullCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition-colors"
+              className="skeuo-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold"
             >
               <Download className="w-3.5 h-3.5" />
               <span>{t.membersStage.exportCsvFull}</span>
@@ -190,41 +190,41 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
             <button
               type="button"
               onClick={handleExportCentroidsCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#374151] text-xs font-medium hover:bg-[#F9FAFB]"
+              className="skeuo-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1F242D]"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D9488]" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D7A67]" />
               <span>{t.membersStage.exportCentroids}</span>
             </button>
             <button
               type="button"
               onClick={handleExportJson}
-              className="inline-flex items-center gap-1.5 px-3 py-2 bg-white text-[#374151] text-xs font-medium hover:bg-[#F9FAFB]"
+              className="skeuo-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1F242D]"
             >
-              <FileJson className="w-3.5 h-3.5 text-[#D97706]" />
+              <FileJson className="w-3.5 h-3.5 text-[#B45309]" />
               <span>{t.membersStage.exportJson}</span>
             </button>
           </div>
         </div>
 
         {hasSensitiveColumns && (
-          <label className="inline-flex items-center gap-2 text-xs text-[#4B5563] cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#534D42] cursor-pointer">
             <input
               type="checkbox"
               checked={showSensitiveCols}
               onChange={(e) => onToggleSensitiveCols(e.target.checked)}
-              className="rounded border-[#D1D5DB] text-[#2563EB]"
+              className="rounded border-[#B7AD99] accent-[#1B449E]"
             />
             <span>{t.membersStage.includeSensitiveExport}</span>
           </label>
         )}
       </section>
 
-      {/* Search, Column Visibility & Sticky-Left Paginated Table */}
-      <section className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E5E7EB] bg-[#F9FAFB] flex flex-wrap items-center justify-between gap-3">
+      {/* Search, Column Visibility & Sticky-Left Ledger Table */}
+      <section className="skeuo-card rounded-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#D5CCBA] bg-gradient-to-b from-[#FAF8F2] to-[#EFE9DC] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#6E6759] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -233,7 +233,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   setPage(0);
                 }}
                 placeholder={t.membersStage.searchPlaceholder}
-                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-white w-56"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg skeuo-input w-56"
               />
             </div>
 
@@ -244,7 +244,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                 setPage(0);
               }}
               aria-label={t.membersStage.allClusters}
-              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#374151]"
+              className="rounded-lg skeuo-input px-2.5 py-1.5 text-xs font-medium text-[#1F242D]"
             >
               <option value="all">{t.membersStage.allClusters}</option>
               {result.profiles.map((p) => (
@@ -254,13 +254,13 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
               ))}
             </select>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-[#6B7280] pl-1">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#534D42] pl-1">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showMetaCols}
                   onChange={(e) => setShowMetaCols(e.target.checked)}
-                  className="rounded border-[#D1D5DB] text-[#2563EB]"
+                  className="rounded border-[#B7AD99] accent-[#1B449E]"
                 />
                 <span>{t.membersStage.showMetaCols}</span>
               </label>
@@ -269,7 +269,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   type="checkbox"
                   checked={showScoreCols}
                   onChange={(e) => setShowScoreCols(e.target.checked)}
-                  className="rounded border-[#D1D5DB] text-[#2563EB]"
+                  className="rounded border-[#B7AD99] accent-[#1B449E]"
                 />
                 <span>{t.membersStage.showScoreCols}</span>
               </label>
@@ -278,14 +278,14 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   type="checkbox"
                   checked={showTechCols}
                   onChange={(e) => setShowTechCols(e.target.checked)}
-                  className="rounded border-[#D1D5DB] text-[#2563EB]"
+                  className="rounded border-[#B7AD99] accent-[#1B449E]"
                 />
                 <span>{t.membersStage.showTechCols}</span>
               </label>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[#6B7280] font-mono-num">
+          <div className="flex items-center gap-2 text-xs text-[#534D42] font-mono-num">
             <span>
               {filteredAndSorted.length === 0 ? 0 : safePage * pageSize + 1}–
               {Math.min(filteredAndSorted.length, (safePage + 1) * pageSize)} /{' '}
@@ -295,7 +295,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
               type="button"
               disabled={safePage === 0}
               onClick={() => setPage((p) => Math.max(0, p - 1))}
-              className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
+              className="skeuo-btn px-2.5 py-1 rounded-lg disabled:opacity-40 font-bold"
             >
               ‹
             </button>
@@ -303,7 +303,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
               type="button"
               disabled={safePage >= totalPages - 1}
               onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-              className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
+              className="skeuo-btn px-2.5 py-1 rounded-lg disabled:opacity-40 font-bold"
             >
               ›
             </button>
@@ -313,22 +313,22 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E5E7EB] text-[#4B5563] bg-white">
-                <th className="py-2.5 px-3 font-medium sticky left-0 bg-white z-10 w-12">
+              <tr className="border-b border-[#DCD4C3] text-[#534D42] bg-[#F8F5EC]">
+                <th className="py-2.5 px-3 font-semibold sticky left-0 bg-[#F8F5EC] z-10 w-12">
                   <button
                     type="button"
                     onClick={() => toggleSort('row')}
-                    className="inline-flex items-center gap-1 hover:text-[#111827]"
+                    className="inline-flex items-center gap-1 hover:text-[#1F242D]"
                   >
                     <span>#</span>
                     <ArrowDownUp className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-2.5 px-3 font-medium sticky left-12 bg-white z-10 border-r border-[#E5E7EB]">
+                <th className="py-2.5 px-3 font-semibold sticky left-12 bg-[#F8F5EC] z-10 border-r border-[#DCD4C3]">
                   <button
                     type="button"
                     onClick={() => toggleSort('cluster')}
-                    className="inline-flex items-center gap-1 hover:text-[#111827]"
+                    className="inline-flex items-center gap-1 hover:text-[#1F242D]"
                   >
                     <span>{t.membersStage.colCluster}</span>
                     <ArrowDownUp className="w-3 h-3" />
@@ -338,8 +338,8 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   displayMetaColumns.map((col, idx) => (
                     <th
                       key={col}
-                      className={`py-2.5 px-3 font-medium whitespace-nowrap ${
-                        idx === displayMetaColumns.length - 1 ? 'border-r border-[#E5E7EB]' : ''
+                      className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
+                        idx === displayMetaColumns.length - 1 ? 'border-r border-[#DCD4C3]' : ''
                       }`}
                     >
                       {formatFeatureLabel(col)}
@@ -349,16 +349,16 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   result.features.map((feat) => (
                     <th
                       key={feat}
-                      className="py-2.5 px-2 font-medium text-right whitespace-nowrap"
+                      className="py-2.5 px-2 font-semibold text-right whitespace-nowrap"
                     >
                       {formatFeatureLabel(feat)}
                     </th>
                   ))}
-                <th className="py-2.5 px-2.5 font-medium text-right whitespace-nowrap border-l border-[#E5E7EB]">
+                <th className="py-2.5 px-2.5 font-semibold text-right whitespace-nowrap border-l border-[#DCD4C3]">
                   <button
                     type="button"
                     onClick={() => toggleSort('avg')}
-                    className="inline-flex items-center gap-1 hover:text-[#111827]"
+                    className="inline-flex items-center gap-1 hover:text-[#1F242D]"
                   >
                     <span>
                       {hasPureScoreAvg ? t.membersStage.colAvg : t.membersStage.colFeatureMean}
@@ -368,21 +368,21 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                 </th>
                 {showTechCols && (
                   <>
-                    <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
+                    <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => toggleSort('distance')}
-                        className="inline-flex items-center gap-1 hover:text-[#111827]"
+                        className="inline-flex items-center gap-1 hover:text-[#1F242D]"
                       >
                         <span>{t.membersStage.colDist}</span>
                         <ArrowDownUp className="w-3 h-3" />
                       </button>
                     </th>
-                    <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
+                    <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => toggleSort('silhouette')}
-                        className="inline-flex items-center gap-1 hover:text-[#111827]"
+                        className="inline-flex items-center gap-1 hover:text-[#1F242D]"
                       >
                         <span>{t.membersStage.colSil}</span>
                         <ArrowDownUp className="w-3 h-3" />
@@ -392,19 +392,19 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F3F4F6]">
+            <tbody className="divide-y divide-[#EAE4D7] bg-[#FDFCF8]">
               {visibleRows.map((item) => {
                 const label = clusterNames[item.clusterId] || `Cluster ${item.clusterId + 1}`;
                 const color = getClusterColor(item.clusterId);
                 return (
-                  <tr key={item.origIdx} className="hover:bg-[#F9FAFB] group">
-                    <td className="py-2 px-3 font-mono-num text-[#9CA3AF] sticky left-0 bg-white group-hover:bg-[#F9FAFB] z-10">
+                  <tr key={item.origIdx} className="hover:bg-[#F5F1E8] group">
+                    <td className="py-2 px-3 font-mono-num text-[#6E6759] sticky left-0 bg-[#FDFCF8] group-hover:bg-[#F5F1E8] z-10">
                       {item.origIdx + 1}
                     </td>
-                    <td className="py-2 px-3 whitespace-nowrap sticky left-12 bg-white group-hover:bg-[#F9FAFB] z-10 border-r border-[#F3F4F6]">
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#111827]">
+                    <td className="py-2 px-3 whitespace-nowrap sticky left-12 bg-[#FDFCF8] group-hover:bg-[#F5F1E8] z-10 border-r border-[#EAE4D7]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1F242D]">
                         <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          className="w-2.5 h-2.5 rounded-full shrink-0 skeuo-badge-led"
                           style={{ backgroundColor: color }}
                         />
                         <span>{label}</span>
@@ -414,8 +414,8 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                       displayMetaColumns.map((col, idx) => (
                         <td
                           key={col}
-                          className={`py-2 px-3 whitespace-nowrap text-[#4B5563] ${
-                            idx === displayMetaColumns.length - 1 ? 'border-r border-[#F3F4F6]' : ''
+                          className={`py-2 px-3 whitespace-nowrap text-[#534D42] ${
+                            idx === displayMetaColumns.length - 1 ? 'border-r border-[#EAE4D7]' : ''
                           }`}
                         >
                           {item.row[col] || '—'}
@@ -425,20 +425,20 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                       result.features.map((feat) => (
                         <td
                           key={feat}
-                          className="py-2 px-2 text-right font-mono-num text-[#111827]"
+                          className="py-2 px-2 text-right font-mono-num text-[#1F242D]"
                         >
                           {item.row[feat]}
                         </td>
                       ))}
-                    <td className="py-2 px-2.5 text-right font-mono-num font-semibold text-[#111827] border-l border-[#F3F4F6]">
+                    <td className="py-2 px-2.5 text-right font-mono-num font-bold text-[#1F242D] border-l border-[#EAE4D7]">
                       {item.avgScore !== null ? item.avgScore.toFixed(1) : '—'}
                     </td>
                     {showTechCols && (
                       <>
-                        <td className="py-2 px-3 text-right font-mono-num text-[#6B7280]">
+                        <td className="py-2 px-3 text-right font-mono-num text-[#534D42]">
                           {item.distance.toFixed(2)}
                         </td>
-                        <td className="py-2 px-3 text-right font-mono-num text-[#6B7280]">
+                        <td className="py-2 px-3 text-right font-mono-num text-[#534D42]">
                           {item.silhouette !== null
                             ? item.silhouette.toFixed(3)
                             : t.membersStage.notSampledLabel}

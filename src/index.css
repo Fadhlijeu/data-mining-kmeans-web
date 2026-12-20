@@ -10,12 +10,30 @@
   :root {
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --desk-bg: #EAE4D7;
+    --paper-top: #FFFFFF;
+    --paper-bottom: #F7F3EA;
+    --well-top: #E6DFD0;
+    --well-bottom: #EFEAE0;
+    --ink-primary: #1F242D;
+    --ink-secondary: #534D42;
+    --border-bevel: #CFC6B4;
   }
 
   html {
     font-family: var(--font-sans);
-    color: #0F172A;
-    background-color: #F4F6F8;
+    color: var(--ink-primary);
+    background-color: var(--desk-bg);
+  }
+
+  body {
+    background-color: var(--desk-bg);
+    background-image:
+      radial-gradient(rgba(82, 68, 42, 0.055) 1px, transparent 0),
+      linear-gradient(180deg, #EFEAE0 0%, #E7E0D1 100%);
+    background-size: 20px 20px, 100% 100%;
+    color: var(--ink-primary);
   }
 
   .tabular-nums {
@@ -26,4 +44,239 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* ===== Tactile Skeuomorphic Surfaces & Controls ===== */
+
+.skeuo-header {
+  background: linear-gradient(180deg, #FAF8F2 0%, #EFEAE0 100%);
+  border-bottom: 1px solid #C8BFA9;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 6px rgba(45, 38, 24, 0.08);
+}
+
+.skeuo-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F9F6EE 100%);
+  border: 1px solid #CFC6B4;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(168, 156, 134, 0.25),
+    0 4px 12px -3px rgba(45, 38, 24, 0.09),
+    0 1px 2px rgba(45, 38, 24, 0.06);
+}
+
+.skeuo-card-soft {
+  background: linear-gradient(180deg, #FDFCF8 0%, #F4EFE4 100%);
+  border: 1px solid #D5CCBA;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 5px rgba(45, 38, 24, 0.05);
+}
+
+.skeuo-well {
+  background: linear-gradient(180deg, #E5DEC9 0%, #EFE9DC 100%);
+  border: 1px solid #C7BDA8;
+  box-shadow:
+    inset 0 2px 4px rgba(55, 45, 26, 0.11),
+    inset 0 1px 1px rgba(55, 45, 26, 0.07),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.skeuo-well-light {
+  background: linear-gradient(180deg, #EFE9DC 0%, #F6F2E8 100%);
+  border: 1px solid #CFC6B4;
+  box-shadow:
+    inset 0 1px 3px rgba(55, 45, 26, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.skeuo-plate {
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(to right, rgba(207, 198, 180, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(207, 198, 180, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid #C4BA9F;
+  box-shadow:
+    inset 0 2px 5px rgba(55, 45, 26, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.skeuo-input {
+  background: linear-gradient(180deg, #F3EFE4 0%, #FFFFFF 100%);
+  border: 1px solid #C2B8A3;
+  box-shadow:
+    inset 0 1px 3px rgba(55, 45, 26, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  color: #1F242D;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.skeuo-input:focus {
+  outline: none;
+  border-color: #2563EB;
+  box-shadow:
+    inset 0 1px 2px rgba(37, 99, 235, 0.12),
+    0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.skeuo-btn {
+  background: linear-gradient(180deg, #FFFFFF 0%, #ECE6D8 100%);
+  border: 1px solid #C2B8A3;
+  color: #1F242D;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 2px 3px rgba(45, 38, 24, 0.09),
+    0 1px 0 #B6AC96;
+  transition: transform 90ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.skeuo-btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4EFE4 100%);
+}
+
+.skeuo-btn:active:not(:disabled) {
+  transform: translateY(1px);
+  background: linear-gradient(180deg, #E6DFCF 0%, #EFEAE0 100%);
+  box-shadow:
+    inset 0 2px 3px rgba(45, 38, 24, 0.15),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.skeuo-btn-primary {
+  background: linear-gradient(180deg, #2E60C8 0%, #1B449E 100%);
+  border: 1px solid #163782;
+  color: #FFFFFF;
+  text-shadow: 0 -1px 0 rgba(15, 23, 42, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 5px rgba(27, 63, 143, 0.28),
+    0 2px 0 #122B66;
+  transition: transform 90ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+
+.skeuo-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.skeuo-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.3),
+    0 1px 0 #122B66;
+}
+
+.skeuo-btn-emerald {
+  background: linear-gradient(180deg, #147A58 0%, #0D5D42 100%);
+  border: 1px solid #094531;
+  color: #FFFFFF;
+  text-shadow: 0 -1px 0 rgba(6, 78, 59, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 5px rgba(13, 93, 66, 0.26),
+    0 2px 0 #073828;
+  transition: transform 90ms ease, box-shadow 120ms ease, filter 120ms ease;
+}
+
+.skeuo-btn-emerald:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.skeuo-btn-emerald:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 4px rgba(6, 78, 59, 0.35),
+    0 1px 0 #073828;
+}
+
+.skeuo-pill {
+  background: linear-gradient(180deg, #FBF9F4 0%, #EDE7DA 100%);
+  border: 1px solid #C8BFA9;
+  color: #464036;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(45, 38, 24, 0.06);
+  transition: all 120ms ease;
+}
+
+.skeuo-pill:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4EFE4 100%);
+}
+
+.skeuo-pill-active {
+  background: linear-gradient(180deg, #E8F0FE 0%, #D5E4FC 100%);
+  border: 1px solid #5B8AE0;
+  color: #163C8C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(37, 99, 235, 0.14),
+    0 1px 2px rgba(37, 99, 235, 0.15);
+}
+
+.skeuo-tab-active {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F3EA 100%);
+  border: 1px solid #C4B9A2;
+  color: #163C8C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 4px rgba(45, 38, 24, 0.1);
+}
+
+.skeuo-note {
+  background: linear-gradient(180deg, #FFFDF5 0%, #FAF3DC 100%);
+  border: 1px solid #DFCE9C;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 2px 5px rgba(105, 82, 24, 0.08);
+}
+
+.skeuo-badge-led {
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.7),
+    0 0 0 2px rgba(255, 255, 255, 0.8);
+}
+
+/* Studio hardware range slider */
+input[type="range"].skeuo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #CFC6B4 0%, #E6DFD0 100%);
+  border: 1px solid #B7AD99;
+  box-shadow:
+    inset 0 1px 2px rgba(45, 38, 24, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+input[type="range"].skeuo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EAE4D7 70%, #CFC6B4 100%);
+  border: 1px solid #9D937E;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 4px rgba(45, 38, 24, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"].skeuo-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EAE4D7 70%, #CFC6B4 100%);
+  border: 1px solid #9D937E;
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 2px 4px rgba(45, 38, 24, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"].skeuo-slider:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
 }

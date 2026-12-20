@@ -321,7 +321,7 @@ export function App() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-[#F9FAFB] text-[#111827] overflow-hidden">
+    <div className="h-screen flex flex-col bg-transparent text-[#1F242D] overflow-hidden">
       <HeaderBar
         t={t}
         lang={lang}
@@ -347,7 +347,7 @@ export function App() {
               onClick={() => setMobileSidebarOpen(false)}
             />
           )}
-          <div className="relative z-10 h-full w-[292px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-[298px] max-w-[85vw]">
             <SidebarConfig
               t={t}
               dataset={dataset}
@@ -409,13 +409,16 @@ export function App() {
           {activeTab === 'results' && (
             <ResultsStage
               t={t}
+              lang={lang}
               dataset={dataset}
               result={clusteringResult}
+              sweep={sweepResult}
               isStale={Boolean(clusteringResult && clusterSignature !== currentClusterSig)}
               clusterNames={clusterNames}
               onRenameCluster={(clusterId, newName) =>
                 setClusterNames((prev) => ({ ...prev, [clusterId]: newName }))
               }
+              onApplySuggestedNames={(namesMap) => setClusterNames(namesMap)}
               onRunKMeans={() => runClusteringForK(config.k, 'results')}
               onGoToMembers={() => setActiveTab('members')}
               hasMinFeatures={selectedFeatures.length >= 2}

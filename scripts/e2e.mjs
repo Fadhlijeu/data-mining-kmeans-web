@@ -103,7 +103,19 @@ async function main() {
       await page.waitForTimeout(200);
       if (SAVE_SHOTS) await page.screenshot({ path: path.join(OUT_DIR, '06-results-profiles.png') });
 
-      // 4. Jump via Step 3 CTA to Members & Export and verify email hidden
+      // 3b. Verify Post-Clustering Conclusion, Auto-Labeling & Presentation Script
+      const conclusionHeading = page.getByText('3. Setelah Clustering Diapakan? Kesimpulan & Rekomendasi');
+      await conclusionHeading.waitFor({ timeout: 10000 });
+      await page.getByText('B. Peringkat Tingkat Kesulitan Mata Pelajaran').waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Pakai Nama Otomatis' }).first().click();
+      await page.getByText('Perlu Pendampingan').first().waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Lihat / Salin Teks Presentasi' }).click();
+      await page.getByText('KESIMPULAN ANALISIS CLUSTERING K-MEANS').waitFor({ timeout: 5000 });
+      await conclusionHeading.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(250);
+      if (SAVE_SHOTS) await page.screenshot({ path: path.join(OUT_DIR, '06b-results-conclusion.png') });
+
+      // 4. Jump via Step 4 CTA to Members & Export and verify email hidden
       await page.getByRole('button', { name: /Lihat & Ekspor/ }).click();
       await page.getByText('Daftar Anggota Kelompok & Ekspor').waitFor({ timeout: 10000 });
       const memberEmailHeaders = await page.getByRole('columnheader', { name: 'Email' }).count();

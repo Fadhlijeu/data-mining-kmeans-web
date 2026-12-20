@@ -205,13 +205,13 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
 
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#FFFEFA';
     ctx.fillRect(0, 0, width, height);
 
     const tickSteps = isCompact ? 3 : 4;
-    ctx.strokeStyle = '#F3F4F6';
+    ctx.strokeStyle = '#EDE8DB';
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#6B7280';
+    ctx.fillStyle = '#6E6759';
     ctx.font = `${isCompact ? 11 : 10.5}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'right';
 
@@ -238,7 +238,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
       ctx.fillText(xVal.toFixed(1), px, pad.top + plotH + 16);
     }
 
-    ctx.strokeStyle = '#E5E7EB';
+    ctx.strokeStyle = '#CFC6B4';
     ctx.strokeRect(pad.left, pad.top, plotW, plotH);
 
     // Optional Convex Hulls
@@ -411,11 +411,11 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
   }, [activePoint, pinned, dataset, result, clusterNames]);
 
   return (
-    <div className="bg-white border border-[#D1D5DB] rounded-xl p-4 sm:p-5 space-y-3 shadow-xs">
+    <div className="skeuo-card rounded-2xl p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-[#111827]">{t.resultsStage.scatter.title}</h3>
-          <p className="text-[11px] text-[#6B7280]">{t.resultsStage.scatter.tapHint}</p>
+          <h3 className="text-sm font-bold text-[#1F242D]">{t.resultsStage.scatter.title}</h3>
+          <p className="text-[11px] text-[#534D42]">{t.resultsStage.scatter.tapHint}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -423,7 +423,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
             value={xAxisKey}
             onChange={(e) => setXAxisKey(e.target.value)}
             aria-label={t.resultsStage.scatter.xAxis}
-            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs text-[#374151]"
+            className="rounded-lg skeuo-input px-2.5 py-1.5 text-xs font-medium text-[#1F242D]"
           >
             {axisOptions.map((opt) => (
               <option key={opt.key} value={opt.key}>
@@ -436,7 +436,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
             value={yAxisKey}
             onChange={(e) => setYAxisKey(e.target.value)}
             aria-label={t.resultsStage.scatter.yAxis}
-            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs text-[#374151]"
+            className="rounded-lg skeuo-input px-2.5 py-1.5 text-xs font-medium text-[#1F242D]"
           >
             {axisOptions.map((opt) => (
               <option key={opt.key} value={opt.key}>
@@ -448,7 +448,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
+            className="skeuo-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#1F242D]"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t.resultsStage.scatter.downloadPng}</span>
@@ -456,8 +456,8 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
         </div>
       </div>
 
-      {/* Responsive Measured Canvas Container */}
-      <div ref={containerRef} className="relative w-full">
+      {/* Responsive Measured Canvas Container inside recessed optical bezel */}
+      <div ref={containerRef} className="relative w-full skeuo-plate rounded-xl p-1.5">
         <canvas
           ref={canvasRef}
           onPointerMove={handlePointerMove}
@@ -469,7 +469,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
 
         {/* Desktop floating legend (only when plot is wide enough not to crowd points) */}
         {!isCompact && (
-          <div className="flex flex-col gap-1 absolute top-4 right-4 bg-white/92 border border-[#E5E7EB] rounded-lg px-2.5 py-2 text-[11px]">
+          <div className="flex flex-col gap-1 absolute top-4 right-4 skeuo-card-soft rounded-xl px-2.5 py-2 text-[11px]">
             {result.profiles.map((p) => {
               const active = focusCluster === 'all' || focusCluster === p.clusterId;
               return (
@@ -487,7 +487,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: getClusterColor(p.clusterId) }}
                   />
-                  <span className="text-[#374151] truncate max-w-[110px]">
+                  <span className="font-semibold text-[#1F242D] truncate max-w-[110px]">
                     {clusterNames[p.clusterId] || p.defaultLabel}
                   </span>
                 </button>
@@ -499,19 +499,19 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
 
       {/* Accessible Inspector Readout (works equally for mouse hover & mobile touch tap) */}
       {inspectedStudent && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl skeuo-well-light text-xs">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span
-              className="w-2.5 h-2.5 rounded-full shrink-0"
+              className="w-2.5 h-2.5 rounded-full shrink-0 skeuo-badge-led"
               style={{ backgroundColor: getClusterColor(inspectedStudent.clusterId) }}
             />
-            <span className="font-semibold text-[#111827]">{inspectedStudent.title}</span>
+            <span className="font-bold text-[#1F242D]">{inspectedStudent.title}</span>
             {inspectedStudent.career && (
-              <span className="text-[#6B7280]">({inspectedStudent.career})</span>
+              <span className="text-[#534D42]">({inspectedStudent.career})</span>
             )}
-            <span className="text-[#D1D5DB]">•</span>
-            <span className="font-medium text-[#374151]">{inspectedStudent.clusterLabel}</span>
-            <span className="font-mono-num text-[#6B7280]">
+            <span className="text-[#B7AD99]">•</span>
+            <span className="font-semibold text-[#1F242D]">{inspectedStudent.clusterLabel}</span>
+            <span className="font-mono-num text-[#534D42]">
               [{formatNumber(inspectedStudent.x, 1)}, {formatNumber(inspectedStudent.y, 1)}]
             </span>
           </div>
@@ -520,7 +520,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
               type="button"
               onClick={() => setPinned(null)}
               aria-label="Clear selected point"
-              className="text-[#6B7280] hover:text-[#111827] p-0.5"
+              className="text-[#534D42] hover:text-[#1F242D] p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -540,15 +540,15 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
                 onClick={() =>
                   onSelectCluster(focusCluster === p.clusterId ? 'all' : p.clusterId)
                 }
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] transition-opacity ${
-                  active ? 'border-[#CBD5E1] bg-white opacity-100' : 'border-[#E5E7EB] opacity-45'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-opacity ${
+                  active ? 'skeuo-pill opacity-100' : 'skeuo-pill opacity-45'
                 }`}
               >
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: getClusterColor(p.clusterId) }}
                 />
-                <span className="text-[#374151]">
+                <span className="text-[#1F242D]">
                   {clusterNames[p.clusterId] || p.defaultLabel}
                 </span>
               </button>
@@ -558,14 +558,14 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
       )}
 
       {/* Toggle Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6B7280]">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-medium text-[#534D42]">
         <div className="flex items-center gap-4">
           <label className="inline-flex items-center gap-1.5 cursor-pointer">
             <input
               type="checkbox"
               checked={showCentroids}
               onChange={(e) => setShowCentroids(e.target.checked)}
-              className="rounded border-[#D1D5DB] text-[#2563EB]"
+              className="rounded border-[#B7AD99] accent-[#1B449E]"
             />
             <span>{t.resultsStage.scatter.showCentroids}</span>
           </label>
@@ -574,7 +574,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
               type="checkbox"
               checked={showHulls}
               onChange={(e) => setShowHulls(e.target.checked)}
-              className="rounded border-[#D1D5DB] text-[#2563EB]"
+              className="rounded border-[#B7AD99] accent-[#1B449E]"
             />
             <span>{t.resultsStage.scatter.showHulls}</span>
           </label>
@@ -584,7 +584,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
           <button
             type="button"
             onClick={() => onSelectCluster('all')}
-            className="text-[#2563EB] font-medium hover:underline"
+            className="text-[#1B449E] font-bold hover:underline"
           >
             {t.resultsStage.scatter.filterAll}
           </button>

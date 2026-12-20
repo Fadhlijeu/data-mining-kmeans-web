@@ -45,14 +45,14 @@ export const ClusterIdentityCard: React.FC<ClusterIdentityCardProps> = ({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold text-[#111827]">{t.resultsStage.identity.title}</h3>
-          <p className="text-xs text-[#6B7280] mt-0.5">{t.resultsStage.identity.subtitle}</p>
+          <h3 className="text-base font-bold text-[#1F242D]">{t.resultsStage.identity.title}</h3>
+          <p className="text-xs text-[#534D42] mt-0.5">{t.resultsStage.identity.subtitle}</p>
         </div>
 
         <select
           value={safeId}
           onChange={(e) => onSelectClusterId(Number(e.target.value))}
-          className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs font-semibold text-[#111827]"
+          className="rounded-lg skeuo-input px-2.5 py-1.5 text-xs font-bold text-[#1F242D]"
         >
           {result.profiles.map((p) => (
             <option key={p.clusterId} value={p.clusterId}>
@@ -63,26 +63,26 @@ export const ClusterIdentityCard: React.FC<ClusterIdentityCardProps> = ({
       </div>
 
       {/* Cluster quick metric summary line */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-xs">
-        <span className="inline-flex items-center gap-2 font-semibold text-[#111827] whitespace-nowrap shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl skeuo-well-light text-xs">
+        <span className="inline-flex items-center gap-2 font-bold text-[#1F242D] whitespace-nowrap shrink-0">
           <span
-            className="w-3 h-3 rounded-full shrink-0"
+            className="w-3 h-3 rounded-full shrink-0 skeuo-badge-led"
             style={{ backgroundColor: getClusterColor(profile.clusterId) }}
           />
           {clusterNames[profile.clusterId] || profile.defaultLabel}
         </span>
-        <span className="font-mono-num text-[#4B5563]">
+        <span className="font-mono-num text-[#534D42]">
           {t.resultsStage.identity.clusterAvgLabel}:{' '}
-          <strong className="text-[#111827]">{formatNumber(profile.overallMeanScore, 1)}</strong> ·{' '}
+          <strong className="text-[#1F242D]">{formatNumber(profile.overallMeanScore, 1)}</strong> ·{' '}
           {t.resultsStage.identity.globalAvgLabel}:{' '}
-          <strong className="text-[#111827]">{formatNumber(profile.globalMeanScore, 1)}</strong>
+          <strong className="text-[#1F242D]">{formatNumber(profile.globalMeanScore, 1)}</strong>
         </span>
       </div>
 
       {/* Dataiku Plain-Language Difference Bullets */}
       <div className="space-y-2">
         {sortedByAbsPct.length === 0 ? (
-          <p className="text-xs text-[#6B7280] py-2">{t.resultsStage.identity.nearAvg}</p>
+          <p className="text-xs text-[#534D42] py-2">{t.resultsStage.identity.nearAvg}</p>
         ) : (
           <ul className="space-y-2">
             {sortedByAbsPct.slice(0, 6).map((item) => {
@@ -91,18 +91,18 @@ export const ClusterIdentityCard: React.FC<ClusterIdentityCardProps> = ({
                 <li key={item.feature} className="flex items-start gap-2.5 text-xs leading-relaxed">
                   <span
                     className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                      isHigher ? 'bg-[#EA580C]' : 'bg-[#2563EB]'
+                      isHigher ? 'bg-[#D97706]' : 'bg-[#2563EB]'
                     }`}
                   />
-                  <span className="text-[#374151]">
-                    <strong className="text-[#111827]">{formatFeatureLabel(item.feature)}</strong>{' '}
-                    <strong className={isHigher ? 'text-[#C2410C]' : 'text-[#1D4ED8]'}>
+                  <span className="text-[#3C372E]">
+                    <strong className="text-[#1F242D]">{formatFeatureLabel(item.feature)}</strong>{' '}
+                    <strong className={isHigher ? 'text-[#B45309]' : 'text-[#163C8C]'}>
                       {Math.abs(item.pctDiff).toFixed(1)}%{' '}
                       {isHigher
                         ? t.resultsStage.identity.higherThanAvg
                         : t.resultsStage.identity.lowerThanAvg}
                     </strong>{' '}
-                    <span className="font-mono-num text-[#6B7280]">
+                    <span className="font-mono-num text-[#534D42]">
                       ({formatNumber(item.clusterMean, 1)} vs {formatNumber(item.globalMean, 1)})
                     </span>
                   </span>
@@ -115,21 +115,21 @@ export const ClusterIdentityCard: React.FC<ClusterIdentityCardProps> = ({
 
       {/* Clean Categorical Snapshot (e.g. top career aspirations / gender) */}
       {profile.categoricalBreakdowns.length > 0 && (
-        <div className="pt-3 border-t border-[#E5E7EB] space-y-2.5">
-          <div className="text-xs font-semibold text-[#374151]">
+        <div className="pt-3 border-t border-[#DCD4C3] space-y-2.5">
+          <div className="text-xs font-bold text-[#3C372E]">
             {t.resultsStage.identity.backgroundTitle}
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {profile.categoricalBreakdowns.slice(0, 2).map((cat) => (
-              <div key={cat.column} className="bg-[#F9FAFB] rounded-lg p-2.5 border border-[#F3F4F6]">
-                <div className="text-[11px] font-medium text-[#6B7280] mb-1.5">
+              <div key={cat.column} className="skeuo-card-soft rounded-xl p-2.5">
+                <div className="text-[11px] font-semibold text-[#534D42] mb-1.5">
                   {formatFeatureLabel(cat.column)}
                 </div>
                 <div className="space-y-1">
                   {cat.distribution.slice(0, 3).map((d) => (
                     <div key={d.value} className="flex items-center justify-between text-xs gap-2">
-                      <span className="truncate text-[#374151]">{d.value}</span>
-                      <span className="font-mono-num text-[#111827] font-medium shrink-0">
+                      <span className="truncate text-[#3C372E]">{d.value}</span>
+                      <span className="font-mono-num text-[#1F242D] font-bold shrink-0">
                         {d.percent.toFixed(0)}%
                       </span>
                     </div>
@@ -152,20 +152,20 @@ export const DataikuHeatmapView: React.FC<{
   return (
     <div className="space-y-3">
       <div>
-        <h3 className="text-sm font-semibold text-[#111827]">{t.resultsStage.heatmap.title}</h3>
-        <p className="text-xs text-[#6B7280] mt-0.5">{t.resultsStage.heatmap.subtitle}</p>
+        <h3 className="text-sm font-bold text-[#1F242D]">{t.resultsStage.heatmap.title}</h3>
+        <p className="text-xs text-[#534D42] mt-0.5">{t.resultsStage.heatmap.subtitle}</p>
       </div>
 
-      <div className="overflow-x-auto border border-[#E5E7EB] rounded-lg">
+      <div className="overflow-x-auto border border-[#D5CCBA] rounded-xl shadow-[inset_0_1px_2px_rgba(45,38,24,0.06)]">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563]">
-              <th className="py-2 px-3 font-medium">{t.resultsStage.heatmap.featureCol}</th>
-              <th className="py-2 px-2.5 font-medium text-right border-r border-[#E5E7EB]">
+            <tr className="border-b border-[#DCD4C3] bg-[#F8F5EC] text-[#534D42]">
+              <th className="py-2 px-3 font-semibold">{t.resultsStage.heatmap.featureCol}</th>
+              <th className="py-2 px-2.5 font-semibold text-right border-r border-[#DCD4C3]">
                 {t.resultsStage.heatmap.globalMeanCol}
               </th>
               {result.profiles.map((p) => (
-                <th key={p.clusterId} className="py-2 px-2.5 font-medium text-center">
+                <th key={p.clusterId} className="py-2 px-2.5 font-semibold text-center">
                   <span className="inline-flex items-center gap-1">
                     <span
                       className="w-2 h-2 rounded-full"
@@ -179,13 +179,13 @@ export const DataikuHeatmapView: React.FC<{
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F3F4F6]">
+          <tbody className="divide-y divide-[#EAE4D7]">
             {result.features.map((feat, fIdx) => (
               <tr key={feat}>
-                <td className="py-2 px-3 font-medium text-[#111827] bg-white whitespace-nowrap">
+                <td className="py-2 px-3 font-semibold text-[#1F242D] bg-[#FDFCF8] whitespace-nowrap">
                   {formatFeatureLabel(feat)}
                 </td>
-                <td className="py-2 px-2.5 text-right font-mono-num text-[#6B7280] bg-white border-r border-[#E5E7EB]">
+                <td className="py-2 px-2.5 text-right font-mono-num text-[#534D42] bg-[#FDFCF8] border-r border-[#DCD4C3]">
                   {formatNumber(result.means[fIdx], 1)}
                 </td>
                 {result.profiles.map((p) => {
@@ -246,12 +246,14 @@ export const ClusterProfilesView: React.FC<{
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-xs">
+        <div className="inline-flex rounded-xl skeuo-well p-1 text-xs gap-0.5">
           <button
             type="button"
             onClick={() => setMode('bar')}
-            className={`px-2.5 py-1 rounded-md font-medium ${
-              mode === 'bar' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'
+            className={`px-2.5 py-1 rounded-lg transition-all ${
+              mode === 'bar'
+                ? 'skeuo-tab-active font-bold text-[#1F242D]'
+                : 'text-[#534D42] font-medium'
             }`}
           >
             {t.resultsStage.profiles.modeBar}
@@ -259,8 +261,10 @@ export const ClusterProfilesView: React.FC<{
           <button
             type="button"
             onClick={() => setMode('radar')}
-            className={`px-2.5 py-1 rounded-md font-medium ${
-              mode === 'radar' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'
+            className={`px-2.5 py-1 rounded-lg transition-all ${
+              mode === 'radar'
+                ? 'skeuo-tab-active font-bold text-[#1F242D]'
+                : 'text-[#534D42] font-medium'
             }`}
           >
             {t.resultsStage.profiles.modeRadar}
@@ -268,8 +272,10 @@ export const ClusterProfilesView: React.FC<{
           <button
             type="button"
             onClick={() => setMode('centroid')}
-            className={`px-2.5 py-1 rounded-md font-medium ${
-              mode === 'centroid' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'
+            className={`px-2.5 py-1 rounded-lg transition-all ${
+              mode === 'centroid'
+                ? 'skeuo-tab-active font-bold text-[#1F242D]'
+                : 'text-[#534D42] font-medium'
             }`}
           >
             {t.resultsStage.profiles.modeCentroid}
@@ -277,12 +283,14 @@ export const ClusterProfilesView: React.FC<{
         </div>
 
         {mode === 'centroid' && (
-          <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[11px]">
+          <div className="inline-flex rounded-xl skeuo-well p-1 text-[11px] gap-0.5">
             <button
               type="button"
               onClick={() => setCentroidScale('original')}
-              className={`px-2 py-0.5 rounded font-medium ${
-                centroidScale === 'original' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'
+              className={`px-2 py-0.5 rounded-lg transition-all ${
+                centroidScale === 'original'
+                  ? 'skeuo-tab-active font-bold text-[#1F242D]'
+                  : 'text-[#534D42] font-medium'
               }`}
             >
               {t.resultsStage.profiles.scaleOriginal}
@@ -290,8 +298,10 @@ export const ClusterProfilesView: React.FC<{
             <button
               type="button"
               onClick={() => setCentroidScale('z')}
-              className={`px-2 py-0.5 rounded font-medium ${
-                centroidScale === 'z' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#6B7280]'
+              className={`px-2 py-0.5 rounded-lg transition-all ${
+                centroidScale === 'z'
+                  ? 'skeuo-tab-active font-bold text-[#1F242D]'
+                  : 'text-[#534D42] font-medium'
               }`}
             >
               {t.resultsStage.profiles.scaleZ}
@@ -308,8 +318,8 @@ export const ClusterProfilesView: React.FC<{
             return (
               <div key={feat} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#111827]">{formatFeatureLabel(feat)}</span>
-                  <span className="font-mono-num text-[11px] text-[#9CA3AF]">
+                  <span className="font-semibold text-[#1F242D]">{formatFeatureLabel(feat)}</span>
+                  <span className="font-mono-num text-[11px] text-[#6E6759]">
                     {t.resultsStage.profiles.globalBaseline}: {formatNumber(gMean, 1)}
                   </span>
                 </div>
@@ -317,12 +327,16 @@ export const ClusterProfilesView: React.FC<{
                   {result.profiles.map((p) => {
                     const cMean = p.featureStats[fIdx].clusterMean;
                     const pct = Math.max(2, Math.min(100, ((cMean - valMin) / valSpan) * 100));
+                    const fullLabel = clusterNames[p.clusterId] || `Cluster ${p.clusterId + 1}`;
                     return (
                       <div key={p.clusterId} className="flex items-center gap-2 text-[11px]">
-                        <span className="w-16 truncate text-[#6B7280]">
-                          {clusterNames[p.clusterId] || `C${p.clusterId + 1}`}
+                        <span
+                          className="w-28 truncate text-[#534D42] font-medium shrink-0"
+                          title={fullLabel}
+                        >
+                          {fullLabel}
                         </span>
-                        <div className="relative flex-1 h-2.5 bg-[#F3F4F6] rounded-full overflow-hidden">
+                        <div className="relative flex-1 h-2.5 skeuo-well rounded-full overflow-hidden">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -331,11 +345,11 @@ export const ClusterProfilesView: React.FC<{
                             }}
                           />
                           <div
-                            className="absolute top-0 bottom-0 w-0.5 bg-[#111827]/70"
+                            className="absolute top-0 bottom-0 w-0.5 bg-[#1F242D]/75"
                             style={{ left: `${Math.max(0, Math.min(100, gPct))}%` }}
                           />
                         </div>
-                        <span className="w-9 text-right font-mono-num text-[#111827]">
+                        <span className="w-9 text-right font-mono-num font-bold text-[#1F242D]">
                           {formatNumber(cMean, 1)}
                         </span>
                       </div>
@@ -421,13 +435,13 @@ export const ClusterProfilesView: React.FC<{
       )}
 
       {mode === 'centroid' && (
-        <div className="overflow-x-auto border border-[#E5E7EB] rounded-lg">
+        <div className="overflow-x-auto border border-[#D5CCBA] rounded-xl shadow-[inset_0_1px_2px_rgba(45,38,24,0.06)]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[#4B5563]">
-                <th className="py-2 px-3 font-medium">Subject</th>
+              <tr className="border-b border-[#DCD4C3] bg-[#F8F5EC] text-[#534D42]">
+                <th className="py-2 px-3 font-semibold">{t.resultsStage.heatmap.featureCol}</th>
                 {result.profiles.map((p) => (
-                  <th key={p.clusterId} className="py-2 px-2.5 font-medium text-right">
+                  <th key={p.clusterId} className="py-2 px-2.5 font-semibold text-right">
                     <span
                       className="inline-block w-2 h-2 rounded-full mr-1"
                       style={{ backgroundColor: getClusterColor(p.clusterId) }}
@@ -437,10 +451,10 @@ export const ClusterProfilesView: React.FC<{
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F3F4F6] font-mono-num">
+            <tbody className="divide-y divide-[#EAE4D7] bg-[#FDFCF8] font-mono-num">
               {result.features.map((feat, fIdx) => (
-                <tr key={feat}>
-                  <td className="py-2 px-3 font-sans font-medium text-[#111827]">
+                <tr key={feat} className="hover:bg-[#F5F1E8]">
+                  <td className="py-2 px-3 font-sans font-semibold text-[#1F242D]">
                     {formatFeatureLabel(feat)}
                   </td>
                   {result.profiles.map((p) => {
@@ -449,7 +463,7 @@ export const ClusterProfilesView: React.FC<{
                         ? result.centroidsOriginal[p.clusterId][fIdx]
                         : result.centroidsScaled[p.clusterId][fIdx];
                     return (
-                      <td key={p.clusterId} className="py-2 px-2.5 text-right text-[#374151]">
+                      <td key={p.clusterId} className="py-2 px-2.5 text-right text-[#3C372E]">
                         {formatNumber(val, centroidScale === 'original' ? 1 : 2)}
                       </td>
                     );

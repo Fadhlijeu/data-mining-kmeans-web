@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { buildResearchConclusion, buildSuggestedNamesMap } from './conclusionBuilder';
 import { parseAndProfileCsv, selectDefaultClusteringFeatures } from './csvParser';
 import { buildCentroidsCsv, buildClusteredDatasetCsv, buildJsonReport } from './exporter';
 import { runKMeans } from './kmeans';
@@ -215,5 +216,29 @@ describe('End-to-End Pipeline on student_scores.csv (1,990 rows x 7 attributes)'
     const report = buildJsonReport(ds, result, sweep, customNames);
     expect(report.metrics.k).toBe(4);
     expect(report.clusters[0].label).toBe('STEM High');
+
+    const suggestedNames = buildSuggestedNamesMap(result, 'id');
+    expect(Object.keys(suggestedNames).length).toBe(4);
+
+    const conclusionId = buildResearchConclusion(ds, result, sweep, suggestedNames, 'id');
+    expect(conclusionId.rankedClusters.length).toBe(4);
+    // Ranked strictly ascending by overallMeanScore
+    for (let i = 1; i < conclusionId.rankedClusters.length; i++) {
+      expect(conclusionId.rankedClusters[i].overallMean).toBeGreaterThanOrEqual(
+        conclusionId.rankedClusters[i - 1].overallMean - 1e-6
+      );
+    }
+    expect(conclusionId.priorityCluster.tierRole).toBe('priority');
+    expect(conclusionId.benchmarkCluster.tierRole).toBe('benchmark');
+    expect(conclusionId.subjectDifficulty.length).toBe(7);
+    expect(conclusionId.hardestSubjects.length).toBeGreaterThanOrEqual(1);
+    expect(conclusionId.easiestSubjects.length).toBeGreaterThanOrEqual(1);
+    expect(conclusionId.behavioralFactors.length).toBeGreaterThanOrEqual(1);
+    expect(conclusionId.presentationScript).toContain('KESIMPULAN ANALISIS CLUSTERING K-MEANS');
+    expect(conclusionId.presentationScript).toContain('1,990');
+
+    const conclusionEn = buildResearchConclusion(ds, result, sweep, {}, 'en');
+    expect(conclusionEn.nextActionSteps.length).toBe(3);
+    expect(conclusionEn.presentationScript).toContain('K-MEANS CLUSTERING CONCLUSION');
   });
 });

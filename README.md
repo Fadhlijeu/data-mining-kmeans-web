@@ -5,7 +5,7 @@ Web-based K-Means Clustering analysis platform for educational Data Mining resea
 Synthesizes:
 - **ClustVis**: Left conditional configuration rail + sequential staged workflow + CSV upload & validation.
 - **Orange Data Mining**: `K-Means++` / `Random` initialization, Z-score standardization, Multi-K optimization sweep (`From K_min to K_max`), and comparative Silhouette Score ranking alongside the Elbow Method.
-- **Dataiku DSS**: Summary distribution & inline cluster renaming, feature-deviation Heatmap (vs global mean), grouped bar & radar cluster profiles, and categorical metadata breakdowns.
+- **Dataiku DSS + Research Conclusion Panel**: Summary distribution, one-click semantic tier auto-labeling, feature-deviation Heatmap, grouped bar/radar cluster profiles, plus post-clustering pedagogical conclusions & cohort subject difficulty ranking inspired by Fauji & Farokhah (JOSH, Vol. 6 No. 3, 2025).
 
 ## Quick Start
 
