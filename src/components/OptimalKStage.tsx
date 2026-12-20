@@ -264,7 +264,7 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
                     isActive ? 'bg-[#EFF6FF]/60' : 'hover:bg-[#F9FAFB]'
                   }`}
                 >
-                  <span className="w-10 text-xs font-mono-num font-semibold text-[#111827]">
+                  <span className="w-14 whitespace-nowrap shrink-0 text-xs font-mono-num font-semibold text-[#111827]">
                     k = {pt.k}
                   </span>
 
