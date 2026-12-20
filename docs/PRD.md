@@ -8,7 +8,7 @@
 
 ## 1. Problem & Vision
 
-Web-based K-Means Clustering analysis platform supporting educational Data Mining research on student academic performance profiling (`student-scores.csv` / SC dataset: 2,000 students, 7 subject score attributes). Replaces static/manual notebook workflows during live lecturer demonstrations with a transparent, reproducible, zero-backend browser workbench.
+Web-based K-Means Clustering analysis platform supporting educational Data Mining research on student academic performance profiling (`student_scores.csv` / SC dataset: 1,990 preprocessed student rows, 7 subject score attributes). Replaces static/manual notebook workflows during live lecturer demonstrations with a transparent, reproducible, zero-backend browser workbench.
 
 ## 2. Target Users & Core Jobs
 
@@ -18,7 +18,7 @@ Web-based K-Means Clustering analysis platform supporting educational Data Minin
 ## 3. Scope (MoSCoW)
 
 ### Must Have (MVP)
-- [x] CSV/TSV drag-and-drop upload, delimiter auto-detection, and one-click loading of `student-scores.csv` (2,000 rows × 17 cols).
+- [x] CSV/TSV drag-and-drop upload, delimiter auto-detection, and one-click loading of `student_scores.csv` (1,990 rows × 17 cols).
 - [x] Column validation & statistical profiling (type inference, missing counts, duplicates, Min/Max/Mean/Std/Median/Q1/Q3, IQR 1.5x outliers) + raw data preview.
 - [x] Interactive numeric feature selector (`identifier` columns excluded from clustering coordinates) with one-click academic score preset (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
 - [x] Orange-style K-Means configuration (`K = 2..10`): Fixed `K` vs Range Sweep (`K_min..K_max`), `K-Means++` vs `Random`, Z-score standardization, missing-value handling (`drop` / `mean`), `n_init`, `maxIterations`, deterministic `seed`, plus stale-configuration detection.
@@ -34,5 +34,5 @@ Web-based K-Means Clustering analysis platform supporting educational Data Minin
 
 ## 4. Non-Functional Requirements & Acceptance Criteria
 
-- **Performance**: 2,000-row × 7-feature full K-Means++ + exact Silhouette + PCA completes under 500ms; multi-K sweep (`K=2..10`) runs off main thread in ~1.1s.
+- **Performance**: 1,990-row × 7-feature full K-Means++ + exact Silhouette + PCA completes under 500ms; multi-K sweep (`K=2..10`) runs off main thread in ~1.2s.
 - **Reliability**: 100% client-side execution with self-hosted `@fontsource` fonts and bundled benchmark CSV for offline classroom demo reliability.

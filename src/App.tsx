@@ -17,10 +17,10 @@ import type {
 import type { WorkerRequest, WorkerResponse } from './workers/clustering.worker';
 
 const DEFAULT_CONFIG: KMeansConfig = {
-  kMode: 'fixed',
+  kMode: 'range',
   k: 4,
   kMin: 2,
-  kMax: 8,
+  kMax: 10,
   initMethod: 'kmeans++',
   standardize: true,
   nInit: 10,
@@ -149,12 +149,12 @@ export function App() {
     setLoadingBenchmark(true);
     setParseError(null);
     try {
-      const resp = await fetch(`${import.meta.env.BASE_URL}datasets/student-scores.csv`);
+      const resp = await fetch(`${import.meta.env.BASE_URL}datasets/student_scores.csv`);
       if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status} while loading student-scores.csv`);
+        throw new Error(`HTTP ${resp.status} while loading student_scores.csv`);
       }
       const text = await resp.text();
-      applyCsvText(text, 'student-scores.csv', text.length, 'auto');
+      applyCsvText(text, 'student_scores.csv', text.length, 'auto');
       setDelimiterChoice('auto');
     } catch (err) {
       setParseError(

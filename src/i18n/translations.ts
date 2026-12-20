@@ -17,7 +17,7 @@ export const TRANSLATIONS = {
     sidebar: {
       datasetLabel: 'Dataset Aktif',
       uploadNew: 'Unggah CSV',
-      loadBenchmark: 'Muat Data SC (2.000 siswa)',
+      loadBenchmark: 'Muat Data SC (1.990 siswa)',
       loadingBenchmark: 'Memuat data...',
       delimiter: 'Pemisah CSV',
       autoDetected: 'Otomatis',
@@ -53,12 +53,12 @@ export const TRANSLATIONS = {
     dataStage: {
       emptyTitle: 'Kelompokkan Profil Nilai Siswa dengan Mudah',
       emptyDesc:
-        'Unggah file CSV nilai siswa kamu, atau langsung coba pakai dataset utama SC (2.000 data siswa dengan 7 mata pelajaran) untuk melihat kelompok performa belajar secara otomatis.',
+        'Unggah file CSV nilai siswa kamu, atau langsung coba pakai dataset utama SC (1.990 data siswa dengan 7 mata pelajaran) untuk melihat kelompok performa belajar secara otomatis.',
       dropzoneTitle: 'Tarik file CSV ke sini, atau klik untuk memilih file',
       dropzoneMeta: 'File dibaca langsung di browser kamu — aman dan tanpa unggah ke server.',
-      loadScButton: 'Coba Dataset SC (2.000 Siswa)',
+      loadScButton: 'Coba Dataset SC (1.990 Siswa)',
       scAttribution:
-        'Sumber dataset SC: Student Scores Sample Data (Sling Academy) — 2.000 data siswa fiktif untuk demonstrasi dan pengujian algoritma, bukan klaim empiris populasi nyata.',
+        'Sumber dataset SC: Student Scores Sample Data (Sling Academy, setelah pembersihan menjadi 1.990 baris) — data siswa fiktif untuk demonstrasi dan pengujian algoritma, bukan klaim empiris populasi nyata.',
       scAttributionLink: 'Lihat sumber dataset',
       summaryClean: 'Data bersih (0 sel kosong)',
       summaryMissing: 'sel kosong terdeteksi',
@@ -200,7 +200,7 @@ export const TRANSLATIONS = {
     sidebar: {
       datasetLabel: 'Active Dataset',
       uploadNew: 'Upload CSV',
-      loadBenchmark: 'Load SC Data (2,000 rows)',
+      loadBenchmark: 'Load SC Data (1,990 rows)',
       loadingBenchmark: 'Loading data...',
       delimiter: 'CSV Separator',
       autoDetected: 'Auto',
@@ -236,12 +236,12 @@ export const TRANSLATIONS = {
     dataStage: {
       emptyTitle: 'Group Student Score Profiles Easily',
       emptyDesc:
-        'Upload your student grades CSV file, or jump right in with the bundled SC dataset (2,000 students across 7 subjects) to explore academic performance groups.',
+        'Upload your student grades CSV file, or jump right in with the bundled SC dataset (1,990 students across 7 subjects) to explore academic performance groups.',
       dropzoneTitle: 'Drop a CSV file here, or click to browse',
       dropzoneMeta: 'Everything runs privately inside your browser with zero server uploads.',
-      loadScButton: 'Try SC Dataset (2,000 Students)',
+      loadScButton: 'Try SC Dataset (1,990 Students)',
       scAttribution:
-        'SC dataset source: Sling Academy Student Scores Sample Data — 2,000 synthetic student records for algorithm demo & testing, not empirical real-world claims.',
+        'SC dataset source: Sling Academy Student Scores Sample Data (1,990 preprocessed records) — synthetic student records for algorithm demo & testing, not empirical real-world claims.',
       scAttributionLink: 'Dataset source',
       summaryClean: 'Clean data (0 missing cells)',
       summaryMissing: 'missing cells found',

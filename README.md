@@ -24,10 +24,10 @@ npm run preview
 
 ## Bundled Benchmark Dataset & Methodological Notes
 
-- `public/datasets/student-scores.csv` (2,000 student rows × 17 columns, 0 missing values, 7 numeric subject attributes: `math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
+- `public/datasets/student_scores.csv` (1,990 preprocessed student rows × 17 columns, 0 missing values, 7 numeric subject attributes: `math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
 - **Dataset Source & Scope**: Sourced from [Sling Academy — Student Scores Sample Data](https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/). This dataset contains **synthetic/fictional** student records intended for algorithm demonstration, validation, and exploratory profiling—not empirical claims about a real student population.
 - **Standardization Note**: Z-score standardization (`StandardScaler`) is enabled by default so subjects with different variances carry equal weight in Euclidean distance calculations even when all share a `0–100` score range. You can toggle standardization off in the sidebar to compare unstandardized vs standardized clustering results.
-- **K Range & Silhouettes**: Supports `K = 2..10`. Datasets up to 3,500 rows (including `student-scores.csv`) compute exact individual Silhouette scores; larger datasets use deterministic stratified sampling and explicitly mark non-sampled rows rather than exporting cluster averages as individual scores.
+- **K Range & Silhouettes**: Supports `K = 2..10` (defaulting to Elbow & Silhouette sweep first). Datasets up to 3,500 rows (including `student_scores.csv`) compute exact individual Silhouette scores; larger datasets use deterministic stratified sampling and explicitly mark non-sampled rows rather than exporting cluster averages as individual scores.
 
 ## Deployment
 

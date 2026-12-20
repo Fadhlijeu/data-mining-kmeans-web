@@ -12,7 +12,7 @@
 
 - [x] Real K-Means++, Elbow Method, Silhouette Score, DBI, Jacobi PCA, and Dataiku profile engine implemented in `src/core/` + `src/workers/clustering.worker.ts`.
 - [x] Calm, beginner-friendly ClustVis + Orange + Dataiku UI with progressive disclosure toggles and ID/EN switching.
-- [x] All `gpt.md` P1/P2 audit findings resolved: `identifier` exclusion, language-safe Web Worker lifecycle, empty-cluster re-seeding invariant, honest Silhouette sampling status, stale-config warning banner, safe numeric `avgScore` parsing, Sling Academy dataset attribution, hidden `email` preview default, unified `K=2..10`, and static Pages deploy workflow.
+- [x] Bundled `public/datasets/student_scores.csv` (1,990 preprocessed rows × 17 cols, 0 missing values, 7 score attributes) and defaulted initial K-Means workflow to Elbow & Silhouette range sweep (`K = 2..10`).
 - [x] Vitest suite, production build, Impeccable detector, and headless Chrome E2E walkthrough verified with 0 errors.
 
 ## Active Blockers & Open Decisions

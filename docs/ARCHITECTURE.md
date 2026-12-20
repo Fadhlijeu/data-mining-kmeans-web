@@ -29,6 +29,6 @@ flowchart LR
 
 ## 3. Key Technical Constraints
 
-- Pure domain logic in `src/core/` enables fast headless Vitest verification against the real `public/datasets/student-scores.csv` file without browser mocks.
-- Exact `O(N^2)` Silhouette computation is used up to 3,500 rows (`2,000` rows in `SC` runs exact); larger uploads automatically switch to deterministic stratified sampling while disclosing sample size.
+- Pure domain logic in `src/core/` enables fast headless Vitest verification against the real `public/datasets/student_scores.csv` file without browser mocks.
+- Exact `O(N^2)` Silhouette computation is used up to 3,500 rows (`1,990` rows in `SC` runs exact); larger uploads automatically switch to deterministic stratified sampling while disclosing sample size.
 - See [`DATA_MODEL.md`](DATA_MODEL.md) and [`adr/0001-initial-architecture.md`](adr/0001-initial-architecture.md).

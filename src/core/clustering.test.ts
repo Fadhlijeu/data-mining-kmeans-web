@@ -29,12 +29,12 @@ describe('CSV Parser & Profiler', () => {
     expect(ds.rows[0].student_name).toBe('Doe, Jane');
   });
 
-  it('loads and profiles the 2,000-row student-scores.csv benchmark accurately', () => {
-    const csvPath = resolve(process.cwd(), 'public/datasets/student-scores.csv');
+  it('loads and profiles the 1,990-row student_scores.csv benchmark accurately', () => {
+    const csvPath = resolve(process.cwd(), 'public/datasets/student_scores.csv');
     const raw = readFileSync(csvPath, 'utf-8');
-    const ds = parseAndProfileCsv(raw, 'student-scores.csv');
+    const ds = parseAndProfileCsv(raw, 'student_scores.csv');
 
-    expect(ds.rowCount).toBe(2000);
+    expect(ds.rowCount).toBe(1990);
     expect(ds.columnCount).toBe(17);
     expect(ds.totalMissingCells).toBe(0);
 
@@ -154,11 +154,11 @@ describe('K-Means++, Silhouette, DBI & PCA Math', () => {
   });
 });
 
-describe('End-to-End Pipeline on student-scores.csv (2,000 rows x 7 attributes)', () => {
+describe('End-to-End Pipeline on student_scores.csv (1,990 rows x 7 attributes)', () => {
   it('runs sweep (K=2..6) and full K=4 clustering with Dataiku profiles and exports', () => {
-    const csvPath = resolve(process.cwd(), 'public/datasets/student-scores.csv');
+    const csvPath = resolve(process.cwd(), 'public/datasets/student_scores.csv');
     const raw = readFileSync(csvPath, 'utf-8');
-    const ds = parseAndProfileCsv(raw, 'student-scores.csv');
+    const ds = parseAndProfileCsv(raw, 'student_scores.csv');
     const features = selectDefaultClusteringFeatures(ds.columns);
 
     const baseConfig = {
@@ -185,13 +185,13 @@ describe('End-to-End Pipeline on student-scores.csv (2,000 rows x 7 attributes)'
 
     const result = executeClusteringPipeline(ds, features, baseConfig);
     expect(result.converged).toBe(true);
-    expect(result.assignments.length).toBe(2000);
+    expect(result.assignments.length).toBe(1990);
     expect(result.silhouetteSampled).toBe(false);
     expect(result.silhouetteScore).toBeGreaterThan(0);
     expect(result.profiles.length).toBe(4);
 
     const totalSize = result.profiles.reduce((sum, p) => sum + p.size, 0);
-    expect(totalSize).toBe(2000);
+    expect(totalSize).toBe(1990);
 
     // Check PCA variance sum <= 1
     const pcaSum = result.pca.explainedVarianceRatio.reduce((a, b) => a + b, 0);
@@ -201,7 +201,7 @@ describe('End-to-End Pipeline on student-scores.csv (2,000 rows x 7 attributes)'
     // Check exports
     const customNames = { 0: 'STEM High' };
     const clusteredCsv = buildClusteredDatasetCsv(ds, result, customNames);
-    expect(clusteredCsv.split('\r\n').length).toBe(2001);
+    expect(clusteredCsv.split('\r\n').length).toBe(1991);
     expect(clusteredCsv).toContain('STEM High');
     expect(clusteredCsv).toContain(',exact');
 

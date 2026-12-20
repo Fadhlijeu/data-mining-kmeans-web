@@ -13,7 +13,7 @@ React + TypeScript + Vite (client-side real K-Means++, Elbow Method, Silhouette 
 ## Users
 
 - **Primary Users:** Data Mining students/researchers (specifically educational data mining thesis/coursework) and university lecturers evaluating live research demonstrations.
-- **Situation & Job:** Upload student academic performance CSV datasets (primarily the preprocessed 2,000-row `student-scores.csv` / SC dataset), validate and inspect attributes, explore optimal `K` via Elbow & Silhouette sweeps, run real K-Means clustering, interpret cluster profiles & centroids, and export reproducible results.
+- **Situation & Job:** Upload student academic performance CSV datasets (primarily the preprocessed 1,990-row `student_scores.csv` / SC dataset), validate and inspect attributes, explore optimal `K` via Elbow & Silhouette sweeps, run real K-Means clustering, interpret cluster profiles & centroids, and export reproducible results.
 
 ## Product Purpose
 
@@ -26,7 +26,7 @@ Combines ClustVis-style sidebar configuration + multi-stage workspace, Orange Da
 ## Operating Context
 
 - Live academic demonstration on desktop browsers (with responsive fallback) in both **Bahasa Indonesia** and **English** (bilingual ID / EN toggle).
-- Supports custom CSV drag-and-drop upload plus one-click loading of the bundled 2,000-row `student-scores.csv` (SC) benchmark dataset.
+- Supports custom CSV drag-and-drop upload plus one-click loading of the bundled 1,990-row `student_scores.csv` (SC) benchmark dataset.
 
 ## Capabilities and Constraints
 
@@ -43,11 +43,11 @@ Combines ClustVis-style sidebar configuration + multi-stage workspace, Orange Da
 
 ## Evidence on Hand
 
-- `public/datasets/student-scores.csv` (copied from `D:\Kuliah\3KA31\IT011234 - Konsep Data Mining\student-scores.csv`, originally sourced from [Sling Academy — Student Scores Sample Data](https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/)): 2,000 **synthetic/fictional** student rows, 17 columns, 0 missing values, 7 academic score attributes (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`). Used for algorithm demonstration and profiling validation rather than empirical claims about real student populations.
+- `public/datasets/student_scores.csv` (copied from `D:\DOWNLOAD\student_scores.csv`, originally sourced from [Sling Academy — Student Scores Sample Data](https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/)): 1,990 **synthetic/fictional** student rows (preprocessed with 10 incomplete/outlier rows removed), 17 columns, 0 missing values, 7 academic score attributes (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`). Used for algorithm demonstration and profiling validation rather than empirical claims about real student populations.
 
 ## Product Principles
 
 1. **Methodological Transparency:** Every clustering metric (WCSS, Silhouette, DBI, PCA explained variance, iteration convergence, standardization state) is real and inspectable for academic defense.
 2. **Guided Analytical Flow:** Follow a clear progression from Data & Validation → Optimal K Diagnostics (Elbow & Silhouette) → Cluster Interpretation & Members → Export.
 3. **Bilingual Clarity (ID / EN):** Seamless Indonesian/English switching without losing active dataset or clustering state.
-4. **Zero-Friction Demo Reliability:** Runs entirely client-side with Web Worker responsiveness and one-click sample loading of `student-scores.csv`.
+4. **Zero-Friction Demo Reliability:** Runs entirely client-side with Web Worker responsiveness and one-click sample loading of `student_scores.csv`.

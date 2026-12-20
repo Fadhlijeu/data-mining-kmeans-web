@@ -50,7 +50,10 @@ export const DataStage: React.FC<DataStageProps> = ({
     [dataset]
   );
 
-  const isScDataset = dataset?.fileName.toLowerCase().includes('student-scores') ?? false;
+  const isScDataset =
+    (dataset?.fileName.toLowerCase().includes('student_scores') ||
+      dataset?.fileName.toLowerCase().includes('student-scores')) ??
+    false;
 
   const filteredRows = useMemo(() => {
     if (!dataset) return [];
