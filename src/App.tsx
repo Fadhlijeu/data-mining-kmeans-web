@@ -6,7 +6,6 @@ import { OptimalKStage } from './components/OptimalKStage';
 import { ResultsStage } from './components/ResultsStage';
 import { SidebarConfig } from './components/SidebarConfig';
 import { parseAndProfileCsv, selectDefaultClusteringFeatures } from './core/csvParser';
-import { buildClusteredDatasetCsv, triggerDownload } from './core/exporter';
 import { TRANSLATIONS } from './i18n/translations';
 import type {
   ClusteringResult,
@@ -21,7 +20,7 @@ const DEFAULT_CONFIG: KMeansConfig = {
   kMode: 'fixed',
   k: 4,
   kMin: 2,
-  kMax: 10,
+  kMax: 8,
   initMethod: 'kmeans++',
   standardize: true,
   nInit: 10,
@@ -72,7 +71,7 @@ export function App() {
       if (msg.id !== activeRequestIdRef.current) return;
 
       if (msg.type === 'progress') {
-        setProgressText(`${t.sidebar.runningProgress} ${msg.currentK} (${msg.minK}..${msg.maxK})`);
+        setProgressText(`${t.sidebar.runningProgress} ${msg.currentK}...`);
         return;
       }
 
@@ -175,11 +174,9 @@ export function App() {
     );
   };
 
-  const handleSelectFeaturesPreset = (preset: 'scores' | 'all' | 'clear') => {
+  const handleSelectFeaturesPreset = (preset: 'scores' | 'all') => {
     if (!dataset) return;
-    if (preset === 'clear') {
-      setSelectedFeatures([]);
-    } else if (preset === 'scores') {
+    if (preset === 'scores') {
       setSelectedFeatures(selectDefaultClusteringFeatures(dataset.columns));
     } else {
       setSelectedFeatures(
@@ -252,15 +249,8 @@ export function App() {
     }
   };
 
-  const handleQuickExportCsv = () => {
-    if (!dataset || !clusteringResult) return;
-    const csv = buildClusteredDatasetCsv(dataset, clusteringResult, clusterNames);
-    const base = dataset.fileName.replace(/\.[^.]+$/, '');
-    triggerDownload(csv, `${base}_clustered_k${clusteringResult.config.k}.csv`, 'text/csv;charset=utf-8');
-  };
-
   return (
-    <div className="h-screen flex flex-col bg-[#F4F6F8] text-[#0F172A] overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F9FAFB] text-[#111827] overflow-hidden">
       <HeaderBar
         t={t}
         lang={lang}
@@ -268,14 +258,11 @@ export function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         dataset={dataset}
-        selectedFeatureCount={selectedFeatures.length}
         result={clusteringResult}
-        onQuickExportCsv={handleQuickExportCsv}
         onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
       />
 
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Desktop Sidebar + Mobile Drawer */}
         <div
           className={`${
             mobileSidebarOpen
@@ -285,11 +272,11 @@ export function App() {
         >
           {mobileSidebarOpen && (
             <div
-              className="fixed inset-0 bg-[#0F172A]/40 lg:hidden"
+              className="fixed inset-0 bg-[#111827]/35 lg:hidden"
               onClick={() => setMobileSidebarOpen(false)}
             />
           )}
-          <div className="relative z-10 h-full w-[316px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-[288px] max-w-[85vw]">
             <SidebarConfig
               t={t}
               dataset={dataset}
@@ -310,10 +297,9 @@ export function App() {
           </div>
         </div>
 
-        {/* Main Analytical Workspace */}
         <main className="flex-1 overflow-y-auto">
           {workerError && (
-            <div className="mx-5 mt-5 p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
+            <div className="mx-5 mt-5 p-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
               {workerError}
             </div>
           )}

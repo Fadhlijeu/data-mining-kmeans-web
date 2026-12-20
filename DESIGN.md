@@ -7,41 +7,33 @@ description: Visual design system, tokens, typography, and component craft guard
 
 ## Aesthetic Direction
 
-Synthesizes three proven data-mining interfaces into one daylight research workbench:
-1. **ClustVis**: Left conditional configuration rail + top staged navigation (`1. Data & Validation`, `2. Elbow & Silhouette`, `3. Profiles & Visuals`, `4. Members & Export`) + effortless CSV import.
-2. **Orange Data Mining**: Fixed-K vs Range-K optimization controls, `K-Means++` / `Random` initialization, Z-score preprocessing, and Multi-K Silhouette ranking table paired with Elbow WCSS curve.
-3. **Dataiku DSS**: Summary distribution ribbon with inline cluster renaming, diverging feature-deviation Heatmap (vs global mean), multi-cluster bar/radar profile comparisons, and categorical metadata breakdown.
+Calm, beginner-friendly, casual analytics workbench synthesizing:
+1. **ClustVis**: Left parameter rail + sequential staged navigation + clean CSV upload & validation.
+2. **Orange Data Mining**: Airy hollow-ring scatter plot with floating legend, clean `K` selector, and horizontal Silhouette score bars (`bigger is better`) beside the Elbow curve.
+3. **Dataiku DSS**: Plain-language **Cluster Identity Card** (`% higher / lower than average`), soft diverging blue-to-coral score Heatmap, and grouped bar/radar cluster profile views.
 
-- **Core Posture**: Precision and restraint (Operate mode) with 1px structural hairlines (`#DDE3EA`), zero nested rounded cards, zero gratuitous gradients, and tabular numeric discipline.
-- **Iconography**: Crisp `lucide-react` stroke icons exclusively (no emoji glyphs in UI controls).
+- **Core Posture**: Generous whitespace (`#F9FAFB` canvas, `#FFFFFF` panels, `1px solid #E5E7EB` borders), progressive disclosure for technical metrics (`Info Teknis`, `Opsi Lanjutan`, `Detail Statistik`), and tabular numerals.
+- **Iconography**: Crisp `lucide-react` icons exclusively.
 
 ## Design Tokens
 
 | Token | Role | Value |
 | :--- | :--- | :--- |
-| `--color-bg` | Primary viewport ground | `#F4F6F8` |
-| `--color-surface` | Analytical panels & tables | `#FFFFFF` |
-| `--color-sidebar` | ClustVis-style left parameter rail | `#F8FAFC` |
-| `--color-border` | Hairline structural dividers | `#DDE3EA` |
-| `--color-text` | Primary foreground ink | `#0F172A` |
-| `--color-text-muted` | Secondary labels & metadata | `#475569` / `#64748B` |
-| `--color-accent` | Primary actions & active tab indicator | `#1D4ED8` |
-| `--color-brand-dark` | Secondary primary CTA & active pills | `#162447` |
-| `--color-heatmap-low` | Below global mean (`-2σ`) | `#1D4ED8` |
-| `--color-heatmap-high` | Above global mean (`+2σ`) | `#C2410C` |
+| `--color-bg` | Primary viewport ground | `#F9FAFB` |
+| `--color-surface` | Panels & tables | `#FFFFFF` |
+| `--color-border` | Subtle dividers | `#E5E7EB` |
+| `--color-text` | Primary foreground ink | `#111827` |
+| `--color-text-muted` | Secondary labels & captions | `#6B7280` |
+| `--color-accent` | Primary actions & active step pills | `#2563EB` |
+| `--color-heatmap-low` | Below global mean (`-2σ`) | `#2563EB` |
+| `--color-heatmap-high` | Above global mean (`+2σ`) | `#EA580C` |
 
 ## Typography
 
 - **UI Font**: `@fontsource/inter` (self-hosted, weights `400`, `500`, `600`, `700`)
-- **Numeric / Data Font**: `@fontsource/jetbrains-mono` (self-hosted, weights `400`, `600`) with `font-variant-numeric: tabular-nums` on all metrics, tables, and axis ticks.
+- **Numeric / Data Font**: `@fontsource/jetbrains-mono` (self-hosted, weights `400`, `600`) with `font-variant-numeric: tabular-nums`.
 
 ## Qualitative Cluster Palette
 
 Colorblind-aware 12-hue series (`CLUSTER_COLORS` in `src/constants/palette.ts`):
-`#2563EB`, `#0D9488`, `#D97706`, `#DC2626`, `#7C3AED`, `#059669`, `#DB2777`, `#0284C7`, `#EA580C`, `#4F46E5`, `#65A30D`, `#0F766E`.
-
-## Layout, Motion & Accessibility
-
-- **Shell**: Persistent `56px` header + staged tab bar (`role="tablist"`), `316px` desktop sidebar (collapses to drawer on `< lg`), independent scrollable analytical workspace.
-- **Motion**: Fast state transitions (`150ms`), zero decorative page-load choreography.
-- **Accessibility**: WCAG AA text contrast (`>= 4.5:1`), visible `:focus-visible` outlines, keyboard-accessible tabs and dropzones.
+`#2563EB`, `#EA580C`, `#65A30D`, `#7C3AED`, `#0D9488`, `#DB2777`, `#D97706`, `#0284C7`, `#059669`, `#4F46E5`, `#DC2626`, `#0F766E`.

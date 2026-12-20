@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownUp, Download, FileJson, FileSpreadsheet, Search } from 'lucide-react';
-import { formatInt, getClusterColor } from '../constants/palette';
+import { formatFeatureLabel, formatInt, getClusterColor } from '../constants/palette';
 import {
   buildCentroidsCsv,
   buildClusteredDatasetCsv,
@@ -18,7 +18,7 @@ interface MembersExportStageProps {
   clusterNames: Record<number, string>;
 }
 
-type SortField = 'row' | 'cluster' | 'distance' | 'silhouette';
+type SortField = 'row' | 'cluster' | 'avg' | 'distance' | 'silhouette';
 
 export const MembersExportStage: React.FC<MembersExportStageProps> = ({
   t,
@@ -29,29 +29,40 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [clusterFilter, setClusterFilter] = useState<number | 'all'>('all');
+  const [showTechCols, setShowTechCols] = useState(false);
   const [sortField, setSortField] = useState<SortField>('row');
   const [sortAsc, setSortAsc] = useState(true);
-  const [pageSize, setPageSize] = useState(25);
   const [page, setPage] = useState(0);
+  const pageSize = 25;
 
-  // Pick compact display columns: identifier/name/career + selected numeric features
   const displayMetaColumns = useMemo(() => {
-    const preferred = ['id', 'first_name', 'last_name', 'gender', 'career_aspiration'];
-    const foundPreferred = preferred.filter((col) => dataset.headers.includes(col));
-    if (foundPreferred.length > 0) return foundPreferred;
-    return dataset.headers
-      .filter((h) => !result.features.includes(h))
-      .slice(0, 4);
+    const preferred = ['id', 'first_name', 'last_name', 'career_aspiration'];
+    const found = preferred.filter((col) => dataset.headers.includes(col));
+    if (found.length > 0) return found;
+    return dataset.headers.filter((h) => !result.features.includes(h)).slice(0, 3);
   }, [dataset.headers, result.features]);
 
   const enrichedRows = useMemo(() => {
-    return result.rowIndices.map((origIdx, i) => ({
-      origIdx,
-      row: dataset.rows[origIdx],
-      clusterId: result.assignments[i],
-      distance: result.distancesToCentroid[i],
-      silhouette: result.sampleSilhouettes[i],
-    }));
+    return result.rowIndices.map((origIdx, i) => {
+      const row = dataset.rows[origIdx];
+      let sum = 0;
+      let cnt = 0;
+      for (const feat of result.features) {
+        const val = Number(row[feat]);
+        if (Number.isFinite(val)) {
+          sum += val;
+          cnt++;
+        }
+      }
+      return {
+        origIdx,
+        row,
+        clusterId: result.assignments[i],
+        avgScore: cnt > 0 ? sum / cnt : 0,
+        distance: result.distancesToCentroid[i],
+        silhouette: result.sampleSilhouettes[i],
+      };
+    });
   }, [dataset.rows, result]);
 
   const filteredAndSorted = useMemo(() => {
@@ -62,16 +73,15 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
       return dataset.headers.some((h) => (item.row[h] ?? '').toLowerCase().includes(q));
     });
 
-    const sorted = [...filtered].sort((a, b) => {
+    return [...filtered].sort((a, b) => {
       let diff = 0;
       if (sortField === 'row') diff = a.origIdx - b.origIdx;
       else if (sortField === 'cluster') diff = a.clusterId - b.clusterId;
+      else if (sortField === 'avg') diff = a.avgScore - b.avgScore;
       else if (sortField === 'distance') diff = a.distance - b.distance;
       else if (sortField === 'silhouette') diff = a.silhouette - b.silhouette;
       return sortAsc ? diff : -diff;
     });
-
-    return sorted;
   }, [enrichedRows, clusterFilter, searchQuery, dataset.headers, sortField, sortAsc]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAndSorted.length / pageSize));
@@ -79,9 +89,8 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
   const visibleRows = filteredAndSorted.slice(safePage * pageSize, (safePage + 1) * pageSize);
 
   const toggleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortAsc((v) => !v);
-    } else {
+    if (sortField === field) setSortAsc((v) => !v);
+    else {
       setSortField(field);
       setSortAsc(true);
     }
@@ -109,14 +118,13 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
   };
 
   return (
-    <div className="p-5 lg:p-6 space-y-5">
-      {/* Export Actions Bar */}
-      <section className="bg-white border border-[#DDE3EA] rounded-md p-4 flex flex-wrap items-center justify-between gap-4">
+    <div className="p-5 lg:p-7 max-w-7xl mx-auto space-y-5">
+      {/* Header + Export Buttons */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-[#0F172A]">{t.membersStage.title}</h2>
-          <p className="text-xs text-[#64748B] font-mono-num mt-0.5">
-            {formatInt(result.rowIndices.length)} {t.rowsShort} · K = {result.config.k} · Silhouette{' '}
-            {result.silhouetteScore.toFixed(4)}
+          <h2 className="text-base font-semibold text-[#111827]">{t.membersStage.title}</h2>
+          <p className="text-xs text-[#6B7280] font-mono-num mt-0.5">
+            {formatInt(result.rowIndices.length)} {t.rowsShort} · K = {result.config.k}
           </p>
         </div>
 
@@ -124,7 +132,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
           <button
             type="button"
             onClick={handleExportFullCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-[#1D4ED8] text-white text-xs font-semibold hover:bg-[#1E40AF] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8] transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t.membersStage.exportCsvFull}</span>
@@ -132,7 +140,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
           <button
             type="button"
             onClick={handleExportCentroidsCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#CBD5E1] bg-white text-[#0F172A] text-xs font-semibold hover:bg-[#F8FAFC] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white text-[#374151] text-xs font-medium hover:bg-[#F9FAFB]"
           >
             <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D9488]" />
             <span>{t.membersStage.exportCentroids}</span>
@@ -140,20 +148,20 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-[#CBD5E1] bg-white text-[#0F172A] text-xs font-semibold hover:bg-[#F8FAFC] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E7EB] bg-white text-[#374151] text-xs font-medium hover:bg-[#F9FAFB]"
           >
             <FileJson className="w-3.5 h-3.5 text-[#D97706]" />
             <span>{t.membersStage.exportJson}</span>
           </button>
         </div>
-      </section>
+      </div>
 
-      {/* Filter & Paginated Cluster Members Table */}
-      <section className="bg-white border border-[#DDE3EA] rounded-md overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#DDE3EA] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+      {/* Table Card */}
+      <section className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E5E7EB] bg-[#F9FAFB] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -162,7 +170,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   setPage(0);
                 }}
                 placeholder={t.membersStage.searchPlaceholder}
-                className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#CBD5E1] bg-white w-64"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-white w-60"
               />
             </div>
 
@@ -172,8 +180,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                 setClusterFilter(e.target.value === 'all' ? 'all' : Number(e.target.value));
                 setPage(0);
               }}
-              aria-label={t.membersStage.filterCluster}
-              className="rounded-md border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A]"
+              className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#374151]"
             >
               <option value="all">{t.membersStage.allClusters}</option>
               {result.profiles.map((p) => (
@@ -182,117 +189,122 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                 </option>
               ))}
             </select>
+
+            <label className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] cursor-pointer ml-1">
+              <input
+                type="checkbox"
+                checked={showTechCols}
+                onChange={(e) => setShowTechCols(e.target.checked)}
+                className="rounded border-[#D1D5DB] text-[#2563EB]"
+              />
+              <span>{t.membersStage.showTechCols}</span>
+            </label>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#475569] font-mono-num">
-            <label className="inline-flex items-center gap-1.5 font-sans">
-              <span>{t.membersStage.rowsPerPage}:</span>
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value));
-                  setPage(0);
-                }}
-                className="rounded border border-[#CBD5E1] bg-white px-1.5 py-1 text-xs font-mono-num"
-              >
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>
-            </label>
-
+          <div className="flex items-center gap-2 text-xs text-[#6B7280] font-mono-num">
             <span>
               {filteredAndSorted.length === 0 ? 0 : safePage * pageSize + 1}–
               {Math.min(filteredAndSorted.length, (safePage + 1) * pageSize)} /{' '}
               {formatInt(filteredAndSorted.length)}
             </span>
-
-            <div className="inline-flex gap-1">
-              <button
-                type="button"
-                disabled={safePage === 0}
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40"
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40"
-              >
-                ›
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={safePage === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              disabled={safePage >= totalPages - 1}
+              onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+              className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
+            >
+              ›
+            </button>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-[#DDE3EA] bg-white text-[#334155]">
-                <th className="py-2.5 px-3 font-semibold">
+              <tr className="border-b border-[#E5E7EB] text-[#4B5563]">
+                <th className="py-2.5 px-3 font-medium">
                   <button
                     type="button"
                     onClick={() => toggleSort('row')}
-                    className="inline-flex items-center gap-1 hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 hover:text-[#111827]"
                   >
                     <span>#</span>
                     <ArrowDownUp className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-2.5 px-3 font-semibold">
+                <th className="py-2.5 px-3 font-medium">
                   <button
                     type="button"
                     onClick={() => toggleSort('cluster')}
-                    className="inline-flex items-center gap-1 hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 hover:text-[#111827]"
                   >
                     <span>{t.membersStage.colCluster}</span>
                     <ArrowDownUp className="w-3 h-3" />
                   </button>
                 </th>
                 {displayMetaColumns.map((col) => (
-                  <th key={col} className="py-2.5 px-3 font-semibold whitespace-nowrap">
-                    {col}
+                  <th key={col} className="py-2.5 px-3 font-medium whitespace-nowrap">
+                    {formatFeatureLabel(col)}
                   </th>
                 ))}
                 {result.features.map((feat) => (
-                  <th key={feat} className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
-                    {feat.replace('_score', '')}
+                  <th key={feat} className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
+                    {formatFeatureLabel(feat)}
                   </th>
                 ))}
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
                   <button
                     type="button"
-                    onClick={() => toggleSort('distance')}
-                    className="inline-flex items-center gap-1 hover:text-[#1D4ED8]"
+                    onClick={() => toggleSort('avg')}
+                    className="inline-flex items-center gap-1 hover:text-[#111827]"
                   >
-                    <span>{t.membersStage.colDist}</span>
+                    <span>{t.membersStage.colAvg}</span>
                     <ArrowDownUp className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-2.5 px-3 font-semibold text-right whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => toggleSort('silhouette')}
-                    className="inline-flex items-center gap-1 hover:text-[#1D4ED8]"
-                  >
-                    <span>{t.membersStage.colSil}</span>
-                    <ArrowDownUp className="w-3 h-3" />
-                  </button>
-                </th>
+                {showTechCols && (
+                  <>
+                    <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('distance')}
+                        className="inline-flex items-center gap-1 hover:text-[#111827]"
+                      >
+                        <span>{t.membersStage.colDist}</span>
+                        <ArrowDownUp className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => toggleSort('silhouette')}
+                        className="inline-flex items-center gap-1 hover:text-[#111827]"
+                      >
+                        <span>{t.membersStage.colSil}</span>
+                        <ArrowDownUp className="w-3 h-3" />
+                      </button>
+                    </th>
+                  </>
+                )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
+            <tbody className="divide-y divide-[#F3F4F6]">
               {visibleRows.map((item) => {
                 const label = clusterNames[item.clusterId] || `Cluster ${item.clusterId + 1}`;
                 const color = getClusterColor(item.clusterId);
                 return (
-                  <tr key={item.origIdx} className="hover:bg-[#F8FAFC]">
-                    <td className="py-2 px-3 font-mono-num text-[#64748B]">{item.origIdx + 1}</td>
+                  <tr key={item.origIdx} className="hover:bg-[#F9FAFB]">
+                    <td className="py-2 px-3 font-mono-num text-[#9CA3AF]">{item.origIdx + 1}</td>
                     <td className="py-2 px-3 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#111827]">
                         <span
                           className="w-2.5 h-2.5 rounded-full shrink-0"
                           style={{ backgroundColor: color }}
@@ -301,32 +313,31 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                       </span>
                     </td>
                     {displayMetaColumns.map((col) => (
-                      <td key={col} className="py-2 px-3 whitespace-nowrap text-[#334155]">
+                      <td key={col} className="py-2 px-3 whitespace-nowrap text-[#4B5563]">
                         {item.row[col] || '—'}
                       </td>
                     ))}
                     {result.features.map((feat) => (
                       <td
                         key={feat}
-                        className="py-2 px-3 text-right font-mono-num text-[#0F172A] font-medium"
+                        className="py-2 px-3 text-right font-mono-num text-[#111827]"
                       >
                         {item.row[feat]}
                       </td>
                     ))}
-                    <td className="py-2 px-3 text-right font-mono-num text-[#475569]">
-                      {item.distance.toFixed(3)}
+                    <td className="py-2 px-3 text-right font-mono-num font-semibold text-[#111827]">
+                      {item.avgScore.toFixed(1)}
                     </td>
-                    <td
-                      className={`py-2 px-3 text-right font-mono-num font-semibold ${
-                        item.silhouette >= 0.25
-                          ? 'text-[#059669]'
-                          : item.silhouette < 0
-                            ? 'text-[#DC2626]'
-                            : 'text-[#475569]'
-                      }`}
-                    >
-                      {item.silhouette.toFixed(3)}
-                    </td>
+                    {showTechCols && (
+                      <>
+                        <td className="py-2 px-3 text-right font-mono-num text-[#6B7280]">
+                          {item.distance.toFixed(2)}
+                        </td>
+                        <td className="py-2 px-3 text-right font-mono-num text-[#6B7280]">
+                          {item.silhouette.toFixed(3)}
+                        </td>
+                      </>
+                    )}
                   </tr>
                 );
               })}

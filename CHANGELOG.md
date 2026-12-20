@@ -14,15 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Z-score standardization (`StandardScaler`), `K-Means++` and `Random` initialization, multi-restart (`n_init`), deterministic `seed`, and empty-cluster safeguard.
   - Exact Silhouette Score (overall, per-cluster, per-sample), Davies-Bouldin Index (DBI), Elbow Method (WCSS + knee detector), and symmetric Jacobi 2D/3D PCA projection.
 - Bundled preprocessed `SC` benchmark dataset (`public/datasets/student-scores.csv`: 2,000 student rows × 17 columns, 7 academic score features, 0 nulls).
-- Unified ClustVis + Orange Data Mining + Dataiku workbench UI (`src/components/`) with bilingual Indonesian/English (`ID` / `EN`) toggle, HiDPI Canvas scatter plot (hulls, centroids, PNG export), Dataiku deviation heatmap, grouped bar/radar cluster profile inspector with inline renaming, searchable/sortable cluster member table, and CSV/JSON exports.
-- Vitest unit and integration test suite (`src/core/clustering.test.ts`) verifying math invariants and full 2,000-row execution on `student-scores.csv`.
+- Beginner-friendly, casual ClustVis + Orange Data Mining + Dataiku workbench UI (`src/components/`) with bilingual Indonesian/English (`ID` / `EN`) toggle, hollow-ring Orange-style HiDPI Canvas scatter plot, Dataiku Cluster Identity Card (`%` differences vs overall average), diverging heatmap, grouped bar/radar/centroid views, searchable/sortable student table, and CSV/JSON exports.
+- Vitest unit and integration test suite (`src/core/clustering.test.ts`).
 
 ### Changed
-- —
+- Streamlined the entire UI toward a calmer, beginner-friendly layout modeled directly on Orange Data Mining (step pills, horizontal Silhouette bars, hollow translucent scatter rings) and Dataiku (Cluster Identity Card, soft deviation heatmap), tucking technical stats behind progressive disclosure toggles.
 
 ### Fixed
-- Adjusted Silhouette comparison bar X-axis spacing so the leftmost bar does not overlap Y-axis tick labels.
-- Added inline SVG favicon in `index.html` to prevent `/favicon.ico` 404 errors during browser sessions.
+- Adjusted Silhouette comparison spacing and Cluster Identity Card label wrapping so no chart ticks or pills collide.
+- Added inline SVG favicon in `index.html` to eliminate `/favicon.ico` 404 console errors.
 
 ### Removed
 - —

@@ -1,12 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  FileSpreadsheet,
-  Loader2,
-  Search,
-  Upload,
-} from 'lucide-react';
-import { formatInt, formatNumber } from '../constants/palette';
+import { CheckCircle2, FileSpreadsheet, Loader2, Search, Upload } from 'lucide-react';
+import { formatFeatureLabel, formatInt, formatNumber } from '../constants/palette';
 import type { TranslationStrings } from '../i18n/translations';
 import type { ParsedDataset } from '../types/clustering';
 
@@ -33,21 +27,11 @@ export const DataStage: React.FC<DataStageProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [viewMode, setViewMode] = useState<'summary' | 'preview'>('summary');
+  const [showTechStats, setShowTechStats] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = 15;
-
-  const totalOutliers = useMemo(() => {
-    if (!dataset) return 0;
-    return dataset.columns
-      .filter((c) => selectedFeatures.includes(c.name))
-      .reduce((acc, c) => acc + (c.outlierCount ?? 0), 0);
-  }, [dataset, selectedFeatures]);
-
-  const numericColCount = useMemo(
-    () => dataset?.columns.filter((c) => c.kind === 'numeric').length ?? 0,
-    [dataset]
-  );
 
   const filteredRows = useMemo(() => {
     if (!dataset) return [];
@@ -73,17 +57,13 @@ export const DataStage: React.FC<DataStageProps> = ({
 
   if (!dataset) {
     return (
-      <div className="p-6 lg:p-10 max-w-4xl mx-auto">
-        <div className="bg-white border border-[#DDE3EA] rounded-lg p-8">
-          <h2 className="text-xl font-semibold text-[#0F172A] tracking-tight">
-            {t.dataStage.emptyTitle}
-          </h2>
-          <p className="mt-2 text-sm text-[#475569] leading-relaxed max-w-2xl">
-            {t.dataStage.emptyDesc}
-          </p>
+      <div className="p-6 lg:p-12 max-w-3xl mx-auto">
+        <div className="bg-white border border-[#E5E7EB] rounded-xl p-8">
+          <h2 className="text-xl font-semibold text-[#111827]">{t.dataStage.emptyTitle}</h2>
+          <p className="mt-2 text-sm text-[#4B5563] leading-relaxed">{t.dataStage.emptyDesc}</p>
 
           {parseError && (
-            <div className="mt-4 p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
+            <div className="mt-4 p-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
               {parseError}
             </div>
           )}
@@ -101,10 +81,10 @@ export const DataStage: React.FC<DataStageProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
             }}
-            className={`mt-6 border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#1D4ED8] ${
+            className={`mt-6 border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${
               isDragging
-                ? 'border-[#1D4ED8] bg-[#EFF6FF]'
-                : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#64748B]'
+                ? 'border-[#2563EB] bg-[#EFF6FF]'
+                : 'border-[#D1D5DB] bg-[#F9FAFB] hover:border-[#9CA3AF]'
             }`}
           >
             <input
@@ -118,32 +98,26 @@ export const DataStage: React.FC<DataStageProps> = ({
                 e.target.value = '';
               }}
             />
-            <div className="w-11 h-11 rounded-full bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center mx-auto">
+            <div className="w-11 h-11 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center mx-auto">
               <Upload className="w-5 h-5" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-[#0F172A]">
+            <p className="mt-3 text-sm font-semibold text-[#111827]">
               {t.dataStage.dropzoneTitle}
             </p>
-            <p className="mt-1 text-xs text-[#64748B]">{t.dataStage.dropzoneMeta}</p>
+            <p className="mt-1 text-xs text-[#6B7280]">{t.dataStage.dropzoneMeta}</p>
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#E2E8F0]">
-            <div className="text-xs text-[#475569]">
-              <span className="font-semibold text-[#0F172A]">SC Benchmark:</span>{' '}
-              <span className="font-mono-num">
-                student-scores.csv (2,000 × 17 · 7 score attributes)
-              </span>
-            </div>
+          <div className="mt-6 flex justify-end">
             <button
               type="button"
               disabled={loadingBenchmark}
               onClick={onLoadBenchmark}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#162447] text-white text-sm font-semibold hover:bg-[#1E3363] disabled:opacity-60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4ED8]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#111827] text-white text-sm font-semibold hover:bg-[#1F2937] disabled:opacity-50 transition-colors"
             >
               {loadingBenchmark ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <FileSpreadsheet className="w-4 h-4" />
+                <FileSpreadsheet className="w-4 h-4 text-[#34D399]" />
               )}
               <span>{t.dataStage.loadScButton}</span>
             </button>
@@ -154,187 +128,171 @@ export const DataStage: React.FC<DataStageProps> = ({
   }
 
   return (
-    <div className="p-5 lg:p-6 space-y-5">
+    <div className="p-5 lg:p-7 max-w-6xl mx-auto space-y-5">
       {parseError && (
-        <div className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
+        <div className="p-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
           {parseError}
         </div>
       )}
 
-      {/* Unified Dataset Health Bar (Single hairline strip, not card grid) */}
-      <section className="bg-white border border-[#DDE3EA] rounded-md grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-[#DDE3EA]">
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">{t.dataStage.healthBar.rows}</div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#0F172A]">
-            {formatInt(dataset.rowCount)}
-          </div>
+      {/* Calm 1-line summary + View Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-sm text-[#374151]">
+          <span className="font-semibold text-[#111827]">{dataset.fileName}</span>
+          <span className="text-[#D1D5DB]">•</span>
+          <span className="font-mono-num">
+            {formatInt(dataset.rowCount)} {t.rowsShort}
+          </span>
+          <span className="text-[#D1D5DB]">•</span>
+          <span className="font-mono-num">
+            {dataset.columnCount} {t.colsShort}
+          </span>
+          <span className="text-[#D1D5DB]">•</span>
+          {dataset.totalMissingCells === 0 ? (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#059669]">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {t.dataStage.summaryClean}
+            </span>
+          ) : (
+            <span className="text-xs font-medium text-[#D97706]">
+              {dataset.totalMissingCells} {t.dataStage.summaryMissing}
+            </span>
+          )}
         </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.columns}
-          </div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#0F172A]">
-            {formatInt(dataset.columnCount)}
-          </div>
-        </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.numericCols}
-          </div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#0F172A]">
-            {formatInt(numericColCount)}
-          </div>
-        </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.activeFeatures}
-          </div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#1D4ED8]">
-            {formatInt(selectedFeatures.length)}
-          </div>
-        </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.missingCells}
-          </div>
-          <div
-            className={`mt-0.5 text-lg font-semibold font-mono-num inline-flex items-center gap-1.5 ${
-              dataset.totalMissingCells === 0 ? 'text-[#059669]' : 'text-[#D97706]'
+
+        <div className="inline-flex rounded-lg border border-[#E5E7EB] bg-white p-1 text-xs">
+          <button
+            type="button"
+            onClick={() => setViewMode('summary')}
+            className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+              viewMode === 'summary' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#6B7280]'
             }`}
           >
-            {dataset.totalMissingCells === 0 && <CheckCircle2 className="w-4 h-4" />}
-            {formatInt(dataset.totalMissingCells)}
-          </div>
+            {t.dataStage.viewSummary}
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode('preview')}
+            className={`px-3 py-1.5 rounded-md font-medium transition-colors ${
+              viewMode === 'preview' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#6B7280]'
+            }`}
+          >
+            {t.dataStage.viewPreview}
+          </button>
         </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.duplicates}
-          </div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#0F172A]">
-            {formatInt(dataset.duplicateRowCount)}
-          </div>
-        </div>
-        <div className="px-4 py-3">
-          <div className="text-[11px] font-medium text-[#64748B]">
-            {t.dataStage.healthBar.outliers}
-          </div>
-          <div className="mt-0.5 text-lg font-semibold font-mono-num text-[#0F172A]">
-            {formatInt(totalOutliers)}
-          </div>
-        </div>
-      </section>
+      </div>
 
-      {/* Column Schema & Statistical Summary */}
-      <section className="bg-white border border-[#DDE3EA] rounded-md overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#DDE3EA] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC]">
-          <div>
-            <h2 className="text-sm font-semibold text-[#0F172A]">{t.dataStage.schemaTitle}</h2>
-            <p className="text-xs text-[#64748B]">{t.dataStage.schemaHint}</p>
+      {viewMode === 'summary' ? (
+        <section className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+          <div className="px-5 py-3 border-b border-[#E5E7EB] flex items-center justify-between gap-2 bg-[#F9FAFB]">
+            <span className="text-xs font-semibold text-[#374151]">
+              {t.dataStage.viewSummary} ({selectedFeatures.length} aktif)
+            </span>
+            <label className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showTechStats}
+                onChange={(e) => setShowTechStats(e.target.checked)}
+                className="rounded border-[#D1D5DB] text-[#2563EB]"
+              />
+              <span>{t.dataStage.showTechStats}</span>
+            </label>
           </div>
-          <span className="text-xs font-mono-num text-[#475569]">
-            Delimiter: {dataset.delimiter === '\t' ? 'TAB' : `"${dataset.delimiter}"`}
-          </span>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#DDE3EA] text-[#475569] bg-white">
-                <th className="py-2.5 px-3 font-semibold w-12 text-center">
-                  {t.dataStage.colInclude}
-                </th>
-                <th className="py-2.5 px-3 font-semibold">{t.dataStage.colName}</th>
-                <th className="py-2.5 px-3 font-semibold">{t.dataStage.colType}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">{t.dataStage.colMissing}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">{t.dataStage.colMinMax}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">{t.dataStage.colMeanStd}</th>
-                <th className="py-2.5 px-3 font-semibold text-right">
-                  {t.dataStage.colMedianIqr}
-                </th>
-                <th className="py-2.5 px-3 font-semibold text-right">{t.dataStage.colOutliers}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
-              {dataset.columns.map((col) => {
-                const isSelectable = col.kind === 'numeric' || col.kind === 'identifier';
-                const isSelected = selectedFeatures.includes(col.name);
-                return (
-                  <tr
-                    key={col.name}
-                    className={`transition-colors ${
-                      isSelected ? 'bg-[#EFF6FF]/60' : 'hover:bg-[#F8FAFC]'
-                    }`}
-                  >
-                    <td className="py-2 px-3 text-center">
-                      {isSelectable ? (
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => onToggleFeature(col.name)}
-                          aria-label={`Include ${col.name}`}
-                          className="rounded border-[#94A3B8] text-[#1D4ED8] focus:ring-[#1D4ED8]"
-                        />
-                      ) : (
-                        <span className="text-[#CBD5E1]">—</span>
-                      )}
-                    </td>
-                    <td className="py-2 px-3 font-medium text-[#0F172A]">
-                      <span>{col.name}</span>
-                      {col.isScoreColumn && (
-                        <span className="ml-2 text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#DBEAFE] text-[#1E40AF]">
-                          Score
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2 px-3">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium ${
-                          col.kind === 'numeric'
-                            ? 'bg-[#ECFDF5] text-[#065F46]'
-                            : col.kind === 'identifier'
-                              ? 'bg-[#FEF3C7] text-[#92400E]'
-                              : 'bg-[#F1F5F9] text-[#475569]'
-                        }`}
-                      >
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#E5E7EB] text-[#6B7280]">
+                  <th className="py-2.5 px-4 font-medium w-12 text-center">
+                    {t.dataStage.colInclude}
+                  </th>
+                  <th className="py-2.5 px-4 font-medium">{t.dataStage.colName}</th>
+                  <th className="py-2.5 px-4 font-medium">{t.dataStage.colType}</th>
+                  <th className="py-2.5 px-4 font-medium text-right">{t.dataStage.colMean}</th>
+                  <th className="py-2.5 px-4 font-medium text-right">{t.dataStage.colRange}</th>
+                  {showTechStats && (
+                    <>
+                      <th className="py-2.5 px-4 font-medium text-right">
+                        {t.dataStage.colMedianIqr}
+                      </th>
+                      <th className="py-2.5 px-4 font-medium text-right">
+                        {t.dataStage.colMissing}
+                      </th>
+                      <th className="py-2.5 px-4 font-medium text-right">
+                        {t.dataStage.colOutliers}
+                      </th>
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F3F4F6]">
+                {dataset.columns.map((col) => {
+                  const canSelect = col.kind === 'numeric' || col.kind === 'identifier';
+                  const isSelected = selectedFeatures.includes(col.name);
+                  return (
+                    <tr
+                      key={col.name}
+                      className={isSelected ? 'bg-[#EFF6FF]/45' : 'hover:bg-[#F9FAFB]'}
+                    >
+                      <td className="py-2.5 px-4 text-center">
+                        {canSelect ? (
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => onToggleFeature(col.name)}
+                            aria-label={`Include ${col.name}`}
+                            className="rounded border-[#D1D5DB] text-[#2563EB]"
+                          />
+                        ) : (
+                          <span className="text-[#D1D5DB]">—</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-4 font-medium text-[#111827]">
+                        {formatFeatureLabel(col.name)}{' '}
+                        <span className="text-[11px] text-[#9CA3AF] font-normal">({col.name})</span>
+                      </td>
+                      <td className="py-2.5 px-4 text-[#4B5563]">
                         {t.dataStage.typeLabels[col.kind]}
-                      </span>
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono-num text-[#334155]">
-                      {col.missingCount}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono-num text-[#334155]">
-                      {col.min !== undefined && col.max !== undefined
-                        ? `${formatNumber(col.min, 1)} – ${formatNumber(col.max, 1)}`
-                        : '—'}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono-num text-[#334155]">
-                      {col.mean !== undefined && col.std !== undefined
-                        ? `${formatNumber(col.mean, 2)} ± ${formatNumber(col.std, 2)}`
-                        : `${col.uniqueCount} unique`}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono-num text-[#334155]">
-                      {col.median !== undefined && col.q1 !== undefined && col.q3 !== undefined
-                        ? `${formatNumber(col.median, 1)} (${formatNumber(col.q1, 0)}–${formatNumber(col.q3, 0)})`
-                        : '—'}
-                    </td>
-                    <td className="py-2 px-3 text-right font-mono-num text-[#334155]">
-                      {col.outlierCount !== undefined ? formatInt(col.outlierCount) : '—'}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* Raw Data Preview */}
-      <section className="bg-white border border-[#DDE3EA] rounded-md overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#DDE3EA] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
-          <h2 className="text-sm font-semibold text-[#0F172A]">{t.dataStage.previewTitle}</h2>
-          <div className="flex items-center gap-3">
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono-num text-[#111827]">
+                        {col.mean !== undefined
+                          ? formatNumber(col.mean, 1)
+                          : `${col.uniqueCount} unik`}
+                      </td>
+                      <td className="py-2.5 px-4 text-right font-mono-num text-[#4B5563]">
+                        {col.min !== undefined && col.max !== undefined
+                          ? `${formatNumber(col.min, 0)} – ${formatNumber(col.max, 0)}`
+                          : '—'}
+                      </td>
+                      {showTechStats && (
+                        <>
+                          <td className="py-2.5 px-4 text-right font-mono-num text-[#4B5563]">
+                            {col.median !== undefined &&
+                            col.q1 !== undefined &&
+                            col.q3 !== undefined
+                              ? `${formatNumber(col.median, 1)} (${formatNumber(col.q1, 0)}–${formatNumber(col.q3, 0)})`
+                              : '—'}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono-num text-[#4B5563]">
+                            {col.missingCount}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono-num text-[#4B5563]">
+                            {col.outlierCount !== undefined ? formatInt(col.outlierCount) : '—'}
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : (
+        <section className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
+          <div className="px-5 py-3 border-b border-[#E5E7EB] bg-[#F9FAFB] flex flex-wrap items-center justify-between gap-3">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
@@ -343,13 +301,13 @@ export const DataStage: React.FC<DataStageProps> = ({
                   setPage(0);
                 }}
                 placeholder={t.dataStage.searchPlaceholder}
-                className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#CBD5E1] bg-white w-56 focus-visible:outline-2 focus-visible:outline-[#1D4ED8]"
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-white w-60"
               />
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-[#475569] font-mono-num">
+
+            <div className="flex items-center gap-2 text-xs text-[#6B7280] font-mono-num">
               <span>
-                {t.dataStage.showingRows}{' '}
-                {filteredRows.length === 0 ? 0 : safePage * pageSize + 1}–
+                {t.dataStage.showingRows} {filteredRows.length === 0 ? 0 : safePage * pageSize + 1}–
                 {Math.min(filteredRows.length, (safePage + 1) * pageSize)} {t.dataStage.of}{' '}
                 {formatInt(filteredRows.length)}
               </span>
@@ -357,7 +315,7 @@ export const DataStage: React.FC<DataStageProps> = ({
                 type="button"
                 disabled={safePage === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40"
+                className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
               >
                 ‹
               </button>
@@ -365,59 +323,57 @@ export const DataStage: React.FC<DataStageProps> = ({
                 type="button"
                 disabled={safePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] disabled:opacity-40"
+                className="px-2 py-1 rounded border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] disabled:opacity-40"
               >
                 ›
               </button>
             </div>
           </div>
-        </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#DDE3EA] bg-white text-[#334155]">
-                <th className="py-2 px-3 font-mono-num text-[#64748B] w-12">#</th>
-                {dataset.headers.map((header) => {
-                  const isFeature = selectedFeatures.includes(header);
-                  return (
-                    <th
-                      key={header}
-                      className={`py-2 px-3 font-semibold whitespace-nowrap ${
-                        isFeature ? 'bg-[#EFF6FF] text-[#1E40AF]' : ''
-                      }`}
-                    >
-                      {header}
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9]">
-              {pagedRows.map(({ idx, row }) => (
-                <tr key={idx} className="hover:bg-[#F8FAFC]">
-                  <td className="py-1.5 px-3 font-mono-num text-[#94A3B8]">{idx + 1}</td>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#E5E7EB] text-[#4B5563]">
+                  <th className="py-2.5 px-3 font-mono-num text-[#9CA3AF] w-10">#</th>
                   {dataset.headers.map((header) => {
-                    const col = dataset.columns.find((c) => c.name === header);
-                    const isNum = col?.kind === 'numeric' || col?.kind === 'identifier';
                     const isFeature = selectedFeatures.includes(header);
                     return (
-                      <td
+                      <th
                         key={header}
-                        className={`py-1.5 px-3 whitespace-nowrap ${
-                          isNum ? 'font-mono-num' : ''
-                        } ${isFeature ? 'bg-[#EFF6FF]/35 text-[#0F172A] font-medium' : 'text-[#334155]'}`}
+                        className={`py-2.5 px-3 font-medium whitespace-nowrap ${
+                          isFeature ? 'bg-[#EFF6FF]/60 text-[#1D4ED8]' : ''
+                        }`}
                       >
-                        {row[header] || <span className="text-[#CBD5E1]">—</span>}
-                      </td>
+                        {header}
+                      </th>
                     );
                   })}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+              </thead>
+              <tbody className="divide-y divide-[#F3F4F6]">
+                {pagedRows.map(({ idx, row }) => (
+                  <tr key={idx} className="hover:bg-[#F9FAFB]">
+                    <td className="py-2 px-3 font-mono-num text-[#9CA3AF]">{idx + 1}</td>
+                    {dataset.headers.map((header) => {
+                      const isFeature = selectedFeatures.includes(header);
+                      return (
+                        <td
+                          key={header}
+                          className={`py-2 px-3 whitespace-nowrap ${
+                            isFeature ? 'font-mono-num text-[#111827]' : 'text-[#4B5563]'
+                          }`}
+                        >
+                          {row[header] || '—'}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
