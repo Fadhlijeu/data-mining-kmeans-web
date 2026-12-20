@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dataset attribution & synthetic data disclosure in UI, `README.md`, and `PRODUCT.md`, plus privacy toggle hiding `email` columns by default in raw data preview.
 - Vitest unit and integration test suite (`src/core/clustering.test.ts`), including identical-point empty-cluster recovery, identifier guard, and Silhouette sampling verification.
 
+- Added Playwright E2E verification (`scripts/e2e.mjs`, `npm run e2e`) directly to GitHub Actions CI (`.github/workflows/ci.yml`).
+- Added adaptive `ResizeObserver` sizing, compact axis ticks, touch tap inspection, and below-plot mobile legend to `ScatterPlotCanvas.tsx`.
+- Added dataset content fingerprinting (`ParsedDataset.fingerprint`), Web Worker in-flight cancellation on dataset swap, accessible `<button>` cluster pills with safe `Escape` rename cancellation, decision guidance callout for divergent Elbow vs Silhouette candidates, sticky-left Members columns, and default sensitive-column (`email`) exclusion in CSV exports (`buildClusteredDatasetCsv`).
+- Consolidated feature selection strictly in `SidebarConfig` (removing duplicate checkboxes from `DataStage`) and strengthened page headings and visual hierarchy across all 4 stages.
+
 ### Changed
 - Streamlined UI toward a calm, beginner-friendly Orange + Dataiku layout with progressive disclosure toggles.
 - Unified `K` range limit to `2..10` consistently across pipeline, UI controls, and docs.

@@ -49,11 +49,11 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
   onRunAction,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [featuresExpanded, setFeaturesExpanded] = useState(true);
   const [showOtherNumeric, setShowOtherNumeric] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
 
-  const numericColumns =
-    dataset?.columns.filter((c) => c.kind === 'numeric') ?? [];
+  const numericColumns = dataset?.columns.filter((c) => c.kind === 'numeric') ?? [];
   const scoreColumns = numericColumns.filter((c) => c.isScoreColumn);
   const otherNumericColumns = numericColumns.filter((c) => !c.isScoreColumn);
 
@@ -63,13 +63,21 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
   const hasMinFeatures = selectedFeatures.length >= 2;
   const maxAllowedK = dataset ? Math.max(2, Math.min(10, dataset.rowCount - 1)) : 10;
 
+  const summaryLine = dataset
+    ? `${selectedFeatures.length} ${t.featuresShort} · ${
+        config.standardize ? 'Z-Score ON' : 'Z-Score OFF'
+      } · ${config.kMode === 'range' ? `K = ${config.kMin}..${config.kMax}` : `K = ${config.k}`}`
+    : t.noDatasetLoaded;
+
   return (
-    <aside className="w-full lg:w-[288px] shrink-0 bg-[#F9FAFB] border-r border-[#E5E7EB] flex flex-col h-full overflow-hidden">
-      <div className="flex-1 overflow-y-auto p-4 space-y-5">
-        {/* 1. Dataset Block (Calm & concise) */}
+    <aside className="w-full lg:w-[292px] shrink-0 bg-[#F9FAFB] border-r border-[#E5E7EB] flex flex-col h-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {/* 1. Dataset Source */}
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#374151]">{t.sidebar.datasetLabel}</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
+              {t.sidebar.datasetLabel}
+            </span>
             {dataset && (
               <button
                 type="button"
@@ -100,8 +108,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                   {dataset.fileName}
                 </div>
                 <div className="text-[11px] text-[#6B7280] font-mono-num">
-                  {formatInt(dataset.rowCount)} {t.rowsShort} · {selectedFeatures.length}{' '}
-                  {t.featuresShort}
+                  {formatInt(dataset.rowCount)} {t.rowsShort} · {dataset.columnCount} {t.colsShort}
                 </div>
               </div>
               <FileSpreadsheet className="w-4 h-4 text-[#0D9488] shrink-0" />
@@ -135,14 +142,27 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
           )}
         </section>
 
-        {/* 2. Clean Feature Pills */}
+        {/* 2. Single Source of Truth for Feature Selection */}
         {dataset && (
-          <section className="space-y-2.5 pt-4 border-t border-[#E5E7EB]">
+          <section className="space-y-2.5 pt-3.5 border-t border-[#E5E7EB]">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#374151]">
-                {t.sidebar.featuresTitle}
-              </span>
-              {scoreColumns.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setFeaturesExpanded((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#4B5563] hover:text-[#111827]"
+              >
+                {featuresExpanded ? (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5" />
+                )}
+                <span>{t.sidebar.featuresTitle}</span>
+                <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8]">
+                  {selectedFeatures.length}
+                </span>
+              </button>
+
+              {featuresExpanded && scoreColumns.length >= 2 && (
                 <button
                   type="button"
                   onClick={() => onSelectFeaturesPreset('scores')}
@@ -153,82 +173,90 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
-              {primaryList.map((col) => {
-                const active = selectedFeatures.includes(col.name);
-                return (
-                  <button
-                    key={col.name}
-                    type="button"
-                    onClick={() => onToggleFeature(col.name)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
-                      active
-                        ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
-                        : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#111827]'
-                    }`}
-                  >
-                    {active && <Check className="w-3 h-3" />}
-                    <span>{formatFeatureLabel(col.name)}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {featuresExpanded && (
+              <>
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5">
+                  {primaryList.map((col) => {
+                    const active = selectedFeatures.includes(col.name);
+                    return (
+                      <button
+                        key={col.name}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onToggleFeature(col.name)}
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                          active
+                            ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
+                            : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#111827]'
+                        }`}
+                      >
+                        {active && <Check className="w-3 h-3" />}
+                        <span>{formatFeatureLabel(col.name)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-            {extraList.length > 0 && (
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setShowOtherNumeric((v) => !v)}
-                  className="text-[11px] text-[#6B7280] hover:text-[#111827] inline-flex items-center gap-1"
-                >
-                  {showOtherNumeric ? (
-                    <ChevronDown className="w-3 h-3" />
-                  ) : (
-                    <ChevronRight className="w-3 h-3" />
-                  )}
-                  <span>
-                    {showOtherNumeric ? t.sidebar.hideMoreCols : t.sidebar.showMoreCols} (+
-                    {extraList.length})
-                  </span>
-                </button>
+                {extraList.length > 0 && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowOtherNumeric((v) => !v)}
+                      className="text-[11px] text-[#6B7280] hover:text-[#111827] inline-flex items-center gap-1"
+                    >
+                      {showOtherNumeric ? (
+                        <ChevronDown className="w-3 h-3" />
+                      ) : (
+                        <ChevronRight className="w-3 h-3" />
+                      )}
+                      <span>
+                        {showOtherNumeric ? t.sidebar.hideMoreCols : t.sidebar.showMoreCols} (+
+                        {extraList.length})
+                      </span>
+                    </button>
 
-                {showOtherNumeric && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {extraList.map((col) => {
-                      const active = selectedFeatures.includes(col.name);
-                      return (
-                        <button
-                          key={col.name}
-                          type="button"
-                          onClick={() => onToggleFeature(col.name)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
-                            active
-                              ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
-                              : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#111827]'
-                          }`}
-                        >
-                          {active && <Check className="w-3 h-3" />}
-                          <span>{col.name}</span>
-                        </button>
-                      );
-                    })}
+                    {showOtherNumeric && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {extraList.map((col) => {
+                          const active = selectedFeatures.includes(col.name);
+                          return (
+                            <button
+                              key={col.name}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => onToggleFeature(col.name)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                                active
+                                  ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
+                                  : 'bg-white border-[#E5E7EB] text-[#6B7280] hover:text-[#111827]'
+                              }`}
+                            >
+                              {active && <Check className="w-3 h-3" />}
+                              <span>{col.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
-            )}
 
-            {!hasMinFeatures && (
-              <div className="flex items-center gap-1.5 text-xs text-[#DC2626] pt-1">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>{t.sidebar.minFeaturesError}</span>
-              </div>
+                {!hasMinFeatures && (
+                  <div className="flex items-center gap-1.5 text-xs text-[#DC2626] pt-1">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>{t.sidebar.minFeaturesError}</span>
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
 
-        {/* 3. Calm Orange-Style K-Means Controls */}
-        <section className="space-y-3.5 pt-4 border-t border-[#E5E7EB]">
-          <div className="text-xs font-semibold text-[#374151]">{t.sidebar.kmeansTitle}</div>
+        {/* 3. K-Means Parameters */}
+        <section className="space-y-3.5 pt-3.5 border-t border-[#E5E7EB]">
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#4B5563]">
+            {t.sidebar.kmeansTitle}
+          </div>
 
           <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-[#E5E7EB]/70">
             <button
@@ -258,7 +286,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
           {config.kMode === 'fixed' ? (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="k-slider" className="text-[#4B5563]">
+                <label htmlFor="k-slider" className="text-[#374151] font-medium">
                   {t.sidebar.clustersK}
                 </label>
                 <span className="font-mono-num font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded">
@@ -283,7 +311,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
           ) : (
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="k-min" className="block text-[11px] text-[#6B7280] mb-1">
+                <label htmlFor="k-min" className="block text-[11px] text-[#4B5563] mb-1">
                   {t.sidebar.rangeFrom}
                 </label>
                 <input
@@ -300,7 +328,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 />
               </div>
               <div>
-                <label htmlFor="k-max" className="block text-[11px] text-[#6B7280] mb-1">
+                <label htmlFor="k-max" className="block text-[11px] text-[#4B5563] mb-1">
                   {t.sidebar.rangeTo}
                 </label>
                 <input
@@ -312,7 +340,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                   onChange={(e) => {
                     const val = Math.max(
                       config.kMin + 1,
-                      Math.min(maxAllowedK, Number(e.target.value) || 8)
+                      Math.min(maxAllowedK, Number(e.target.value) || 10)
                     );
                     onConfigChange({ kMax: val });
                   }}
@@ -330,14 +358,14 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
               className="mt-0.5 rounded border-[#D1D5DB] text-[#2563EB]"
             />
             <span>
-              <span className="block">{t.sidebar.standardizeLabel}</span>
+              <span className="block font-medium">{t.sidebar.standardizeLabel}</span>
               <span className="block text-[11px] text-[#6B7280] mt-0.5 leading-snug">
                 {t.sidebar.standardizeHint}
               </span>
             </span>
           </label>
 
-          {/* Advanced collapsed cleanly for beginners */}
+          {/* Advanced collapsed cleanly */}
           <div className="pt-1">
             <button
               type="button"
@@ -455,8 +483,12 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
         </section>
       </div>
 
-      {/* Primary Action */}
-      <div className="p-4 bg-white border-t border-[#E5E7EB] shrink-0">
+      {/* Clear Pre-Run Summary + Primary Action */}
+      <div className="p-4 bg-white border-t border-[#E5E7EB] shrink-0 space-y-2">
+        <div className="text-[11px] font-mono-num text-[#6B7280] truncate" title={summaryLine}>
+          <span className="font-sans font-medium text-[#374151]">{t.sidebar.configSummaryLabel}:</span>{' '}
+          {summaryLine}
+        </div>
         <button
           type="button"
           disabled={!dataset || !hasMinFeatures || isComputing}

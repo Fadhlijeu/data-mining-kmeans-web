@@ -23,6 +23,7 @@ export interface ColumnProfile {
 }
 
 export interface ParsedDataset {
+  fingerprint: string;
   fileName: string;
   fileSizeBytes: number;
   delimiter: ',' | ';' | '\t';

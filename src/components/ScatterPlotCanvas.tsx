@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { formatFeatureLabel, formatNumber, getClusterColor, hexToRgba } from '../constants/palette';
 import type { TranslationStrings } from '../i18n/translations';
 import type { ClusteringResult, ParsedDataset } from '../types/clustering';
@@ -58,12 +58,40 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
   focusCluster,
   onSelectCluster,
 }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const [canvasWidth, setCanvasWidth] = useState(640);
   const [xAxisKey, setXAxisKey] = useState<string>('pca:0');
   const [yAxisKey, setYAxisKey] = useState<string>('pca:1');
   const [showHulls, setShowHulls] = useState(false);
   const [showCentroids, setShowCentroids] = useState(true);
   const [hovered, setHovered] = useState<Point2D | null>(null);
+  const [pinned, setPinned] = useState<Point2D | null>(null);
+
+  // Measure actual container width so fonts, ticks, and point radii adapt natively on mobile/tablet/desktop
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const next = Math.max(260, Math.round(el.clientWidth));
+      if (next > 0) setCanvasWidth(next);
+    };
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const obs = new ResizeObserver(updateWidth);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const isCompact = canvasWidth < 460;
+  const width = canvasWidth;
+  const height = isCompact ? Math.max(260, Math.round(width * 0.86)) : Math.round(width * 0.66);
+  const pad = isCompact
+    ? { left: 42, right: 12, top: 12, bottom: 36 }
+    : { left: 50, right: 18, top: 16, bottom: 40 };
+  const plotW = Math.max(120, width - pad.left - pad.right);
+  const plotH = Math.max(120, height - pad.top - pad.bottom);
 
   const axisOptions = useMemo(() => {
     const opts: Array<{ key: string; label: string }> = [];
@@ -141,12 +169,6 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
     return { rawPts, centroids, minX, maxX, minY, maxY };
   }, [dataset, result, xAxisKey, yAxisKey]);
 
-  const width = 640;
-  const height = 430;
-  const pad = { left: 48, right: 16, top: 16, bottom: 38 };
-  const plotW = width - pad.left - pad.right;
-  const plotH = height - pad.top - pad.bottom;
-
   const toPxX = (x: number) =>
     pad.left + ((x - plotGeometry.minX) / (plotGeometry.maxX - plotGeometry.minX)) * plotW;
   const toPxY = (y: number) =>
@@ -159,8 +181,16 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
         px: toPxX(pt.x),
         py: toPxY(pt.y),
       })),
-    [plotGeometry]
+    [plotGeometry, width, height]
   );
+
+  // Clear pinned point when axes or result change
+  useEffect(() => {
+    setPinned(null);
+    setHovered(null);
+  }, [xAxisKey, yAxisKey, result]);
+
+  const activePoint = pinned ?? hovered;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -178,34 +208,34 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, width, height);
 
-    // Subtle Orange-style light axis ticks & border
+    const tickSteps = isCompact ? 3 : 4;
     ctx.strokeStyle = '#F3F4F6';
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#9CA3AF';
-    ctx.font = '10px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#6B7280';
+    ctx.font = `${isCompact ? 11 : 10.5}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'right';
 
-    for (let i = 0; i <= 4; i++) {
-      const frac = i / 4;
+    for (let i = 0; i <= tickSteps; i++) {
+      const frac = i / tickSteps;
       const yVal = plotGeometry.minY + frac * (plotGeometry.maxY - plotGeometry.minY);
       const py = toPxY(yVal);
       ctx.beginPath();
       ctx.moveTo(pad.left, py);
       ctx.lineTo(pad.left + plotW, py);
       ctx.stroke();
-      ctx.fillText(yVal.toFixed(1), pad.left - 7, py + 3);
+      ctx.fillText(yVal.toFixed(1), pad.left - 6, py + 3.5);
     }
 
     ctx.textAlign = 'center';
-    for (let i = 0; i <= 4; i++) {
-      const frac = i / 4;
+    for (let i = 0; i <= tickSteps; i++) {
+      const frac = i / tickSteps;
       const xVal = plotGeometry.minX + frac * (plotGeometry.maxX - plotGeometry.minX);
       const px = toPxX(xVal);
       ctx.beginPath();
       ctx.moveTo(px, pad.top);
       ctx.lineTo(px, pad.top + plotH);
       ctx.stroke();
-      ctx.fillText(xVal.toFixed(1), px, pad.top + plotH + 15);
+      ctx.fillText(xVal.toFixed(1), px, pad.top + plotH + 16);
     }
 
     ctx.strokeStyle = '#E5E7EB';
@@ -240,23 +270,25 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
     }
 
     // Airy hollow translucent rings inspired by Orange Scatter Plot
+    const baseRadius = isCompact ? 3.2 : 4.1;
+    const dimmedRadius = isCompact ? 2.2 : 2.8;
     for (const pt of screenPoints) {
       const isDimmed = focusCluster !== 'all' && pt.clusterId !== focusCluster;
       const color = getClusterColor(pt.clusterId);
       ctx.beginPath();
-      ctx.arc(pt.px, pt.py, isDimmed ? 2.8 : 4.1, 0, Math.PI * 2);
+      ctx.arc(pt.px, pt.py, isDimmed ? dimmedRadius : baseRadius, 0, Math.PI * 2);
       ctx.fillStyle = hexToRgba(color, isDimmed ? 0.05 : 0.16);
       ctx.fill();
       ctx.strokeStyle = hexToRgba(color, isDimmed ? 0.18 : 0.78);
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = isCompact ? 1.0 : 1.2;
       ctx.stroke();
     }
 
-    // Hovered point highlight
-    if (hovered) {
+    // Active (pinned or hovered) point highlight
+    if (activePoint) {
       ctx.beginPath();
-      ctx.arc(hovered.px, hovered.py, 7, 0, Math.PI * 2);
-      ctx.fillStyle = getClusterColor(hovered.clusterId);
+      ctx.arc(activePoint.px, activePoint.py, 7, 0, Math.PI * 2);
+      ctx.fillStyle = getClusterColor(activePoint.clusterId);
       ctx.fill();
       ctx.strokeStyle = '#111827';
       ctx.lineWidth = 2;
@@ -272,7 +304,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
         const color = getClusterColor(cen.clusterId);
 
         ctx.beginPath();
-        ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+        ctx.arc(cx, cy, isCompact ? 6.5 : 8, 0, Math.PI * 2);
         ctx.fillStyle = '#FFFFFF';
         ctx.fill();
         ctx.strokeStyle = color;
@@ -290,33 +322,46 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
       }
     }
 
-    // Clean Axis Labels
+    // Axis Titles
     const xLabel = axisOptions.find((a) => a.key === xAxisKey)?.label ?? xAxisKey;
     const yLabel = axisOptions.find((a) => a.key === yAxisKey)?.label ?? yAxisKey;
 
-    ctx.fillStyle = '#4B5563';
-    ctx.font = '500 11px "Inter", sans-serif';
+    ctx.fillStyle = '#374151';
+    ctx.font = `600 ${isCompact ? 11 : 11.5}px "Inter", sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText(xLabel, pad.left + plotW / 2, height - 6);
 
     ctx.save();
-    ctx.translate(14, pad.top + plotH / 2);
+    ctx.translate(13, pad.top + plotH / 2);
     ctx.rotate(-Math.PI / 2);
     ctx.fillText(yLabel, 0, 0);
     ctx.restore();
 
     ctx.restore();
-  }, [plotGeometry, screenPoints, showHulls, showCentroids, focusCluster, hovered, axisOptions, xAxisKey, yAxisKey]);
+  }, [
+    plotGeometry,
+    screenPoints,
+    showHulls,
+    showCentroids,
+    focusCluster,
+    activePoint,
+    axisOptions,
+    xAxisKey,
+    yAxisKey,
+    width,
+    height,
+    isCompact,
+  ]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const findPointAt = (clientX: number, clientY: number, radiusPx: number): Point2D | null => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (width / rect.width);
-    const my = (e.clientY - rect.top) * (height / rect.height);
+    const mx = (clientX - rect.left) * (width / rect.width);
+    const my = (clientY - rect.top) * (height / rect.height);
 
     let closest: Point2D | null = null;
-    let bestDistSq = 144;
+    let bestDistSq = radiusPx * radiusPx;
     for (const pt of screenPoints) {
       if (focusCluster !== 'all' && pt.clusterId !== focusCluster) continue;
       const dSq = (pt.px - mx) ** 2 + (pt.py - my) ** 2;
@@ -325,7 +370,18 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
         closest = pt;
       }
     }
-    setHovered(closest);
+    return closest;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.pointerType === 'touch') return;
+    setHovered(findPointAt(e.clientX, e.clientY, 12));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const hitRadius = e.pointerType === 'touch' ? 22 : 12;
+    const hit = findPointAt(e.clientX, e.clientY, hitRadius);
+    setPinned(hit);
   };
 
   const handleDownloadPng = () => {
@@ -337,30 +393,37 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
     link.click();
   };
 
-  const hoveredStudentInfo = useMemo(() => {
-    if (!hovered) return null;
-    const rowIdx = result.rowIndices[hovered.index];
+  const inspectedStudent = useMemo(() => {
+    if (!activePoint) return null;
+    const rowIdx = result.rowIndices[activePoint.index];
     const row = dataset.rows[rowIdx];
     const nameParts = [row.first_name, row.last_name].filter(Boolean);
-    const title = nameParts.length > 0 ? nameParts.join(' ') : `Siswa #${rowIdx + 1}`;
+    const title = nameParts.length > 0 ? nameParts.join(' ') : `#${rowIdx + 1}`;
     return {
       title,
       career: row.career_aspiration,
-      clusterLabel: clusterNames[hovered.clusterId] || `Cluster ${hovered.clusterId + 1}`,
+      clusterLabel: clusterNames[activePoint.clusterId] || `Cluster ${activePoint.clusterId + 1}`,
+      x: activePoint.x,
+      y: activePoint.y,
+      clusterId: activePoint.clusterId,
+      isPinned: Boolean(pinned && pinned.index === activePoint.index),
     };
-  }, [hovered, dataset, result, clusterNames]);
+  }, [activePoint, pinned, dataset, result, clusterNames]);
 
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-xl p-4 space-y-3">
+    <div className="bg-white border border-[#D1D5DB] rounded-xl p-4 sm:p-5 space-y-3 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[#111827]">{t.resultsStage.scatter.title}</h3>
+        <div>
+          <h3 className="text-sm font-semibold text-[#111827]">{t.resultsStage.scatter.title}</h3>
+          <p className="text-[11px] text-[#6B7280]">{t.resultsStage.scatter.tapHint}</p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <select
             value={xAxisKey}
             onChange={(e) => setXAxisKey(e.target.value)}
             aria-label={t.resultsStage.scatter.xAxis}
-            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-xs text-[#374151]"
+            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs text-[#374151]"
           >
             {axisOptions.map((opt) => (
               <option key={opt.key} value={opt.key}>
@@ -373,7 +436,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
             value={yAxisKey}
             onChange={(e) => setYAxisKey(e.target.value)}
             aria-label={t.resultsStage.scatter.yAxis}
-            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-xs text-[#374151]"
+            className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1.5 text-xs text-[#374151]"
           >
             {axisOptions.map((opt) => (
               <option key={opt.key} value={opt.key}>
@@ -385,7 +448,7 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E5E7EB] bg-white text-xs text-[#374151] hover:bg-[#F9FAFB]"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{t.resultsStage.scatter.downloadPng}</span>
@@ -393,18 +456,81 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
         </div>
       </div>
 
-      {/* Canvas + Floating Legend */}
-      <div className="relative">
+      {/* Responsive Measured Canvas Container */}
+      <div ref={containerRef} className="relative w-full">
         <canvas
           ref={canvasRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHovered(null)}
-          style={{ width: '100%', height: 'auto', aspectRatio: `${width} / ${height}` }}
-          className="block rounded-lg cursor-crosshair"
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => setHovered(null)}
+          onPointerDown={handlePointerDown}
+          style={{ width: `${width}px`, height: `${height}px` }}
+          className="block rounded-lg cursor-crosshair touch-manipulation"
         />
 
-        {/* Subtle Orange-style floating legend inside corner */}
-        <div className="hidden sm:flex flex-col gap-1 absolute top-5 right-6 bg-white/90 border border-[#E5E7EB] rounded-lg px-2.5 py-2 text-[11px]">
+        {/* Desktop floating legend (only when plot is wide enough not to crowd points) */}
+        {!isCompact && (
+          <div className="flex flex-col gap-1 absolute top-4 right-4 bg-white/92 border border-[#E5E7EB] rounded-lg px-2.5 py-2 text-[11px]">
+            {result.profiles.map((p) => {
+              const active = focusCluster === 'all' || focusCluster === p.clusterId;
+              return (
+                <button
+                  key={p.clusterId}
+                  type="button"
+                  onClick={() =>
+                    onSelectCluster(focusCluster === p.clusterId ? 'all' : p.clusterId)
+                  }
+                  className={`flex items-center gap-1.5 text-left transition-opacity ${
+                    active ? 'opacity-100' : 'opacity-40'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: getClusterColor(p.clusterId) }}
+                  />
+                  <span className="text-[#374151] truncate max-w-[110px]">
+                    {clusterNames[p.clusterId] || p.defaultLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Accessible Inspector Readout (works equally for mouse hover & mobile touch tap) */}
+      {inspectedStudent && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-xs">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span
+              className="w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ backgroundColor: getClusterColor(inspectedStudent.clusterId) }}
+            />
+            <span className="font-semibold text-[#111827]">{inspectedStudent.title}</span>
+            {inspectedStudent.career && (
+              <span className="text-[#6B7280]">({inspectedStudent.career})</span>
+            )}
+            <span className="text-[#D1D5DB]">•</span>
+            <span className="font-medium text-[#374151]">{inspectedStudent.clusterLabel}</span>
+            <span className="font-mono-num text-[#6B7280]">
+              [{formatNumber(inspectedStudent.x, 1)}, {formatNumber(inspectedStudent.y, 1)}]
+            </span>
+          </div>
+          {inspectedStudent.isPinned && (
+            <button
+              type="button"
+              onClick={() => setPinned(null)}
+              aria-label="Clear selected point"
+              className="text-[#6B7280] hover:text-[#111827] p-0.5"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Mobile Legend Chips (below canvas so chart stays 100% clear on small screens) */}
+      {isCompact && (
+        <div className="flex flex-wrap gap-1.5">
           {result.profiles.map((p) => {
             const active = focusCluster === 'all' || focusCluster === p.clusterId;
             return (
@@ -414,49 +540,24 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
                 onClick={() =>
                   onSelectCluster(focusCluster === p.clusterId ? 'all' : p.clusterId)
                 }
-                className={`flex items-center gap-1.5 text-left transition-opacity ${
-                  active ? 'opacity-100' : 'opacity-40'
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] transition-opacity ${
+                  active ? 'border-[#CBD5E1] bg-white opacity-100' : 'border-[#E5E7EB] opacity-45'
                 }`}
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: getClusterColor(p.clusterId) }}
                 />
-                <span className="text-[#374151] truncate max-w-[110px]">
+                <span className="text-[#374151]">
                   {clusterNames[p.clusterId] || p.defaultLabel}
                 </span>
               </button>
             );
           })}
         </div>
+      )}
 
-        {hovered && hoveredStudentInfo && (
-          <div
-            className="pointer-events-none absolute z-10 bg-white border border-[#E5E7EB] rounded-lg px-3 py-2 shadow-md text-xs max-w-[220px]"
-            style={{
-              left: `${Math.min(72, (hovered.px / width) * 100 + 2)}%`,
-              top: `${Math.max(5, Math.min(72, (hovered.py / height) * 100 - 8))}%`,
-            }}
-          >
-            <div className="font-semibold text-[#111827] truncate">{hoveredStudentInfo.title}</div>
-            {hoveredStudentInfo.career && (
-              <div className="text-[11px] text-[#6B7280] truncate">{hoveredStudentInfo.career}</div>
-            )}
-            <div className="mt-1 flex items-center gap-1.5 font-medium text-[#374151]">
-              <span
-                className="w-2 h-2 rounded-full inline-block"
-                style={{ backgroundColor: getClusterColor(hovered.clusterId) }}
-              />
-              <span>{hoveredStudentInfo.clusterLabel}</span>
-            </div>
-            <div className="mt-0.5 font-mono-num text-[11px] text-[#6B7280]">
-              ({formatNumber(hovered.x, 1)}, {formatNumber(hovered.y, 1)})
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Minimal toggle footer */}
+      {/* Toggle Footer */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#6B7280]">
         <div className="flex items-center gap-4">
           <label className="inline-flex items-center gap-1.5 cursor-pointer">

@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Loader2, Play, RefreshCw } from 'lucide-react';
+import {
+  AlertTriangle,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Loader2,
+  Play,
+  RefreshCw,
+} from 'lucide-react';
 import { formatNumber } from '../constants/palette';
 import type { TranslationStrings } from '../i18n/translations';
 import type { SweepResult } from '../types/clustering';
@@ -47,7 +56,9 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
     return (
       <div className="p-8 max-w-2xl mx-auto">
         <div className="bg-white border border-[#E5E7EB] rounded-xl p-8">
-          <h2 className="text-lg font-semibold text-[#111827]">{t.optimalKStage.needRunTitle}</h2>
+          <h2 className="text-xl font-bold tracking-tight text-[#111827]">
+            {t.optimalKStage.needRunTitle}
+          </h2>
           <p className="mt-2 text-sm text-[#4B5563] leading-relaxed">
             {t.optimalKStage.needRunDesc}
           </p>
@@ -78,14 +89,13 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
   const maxWcss = Math.max(...pts.map((p) => p.inertia), 1);
   const minWcss = Math.min(...pts.map((p) => p.inertia), 0);
   const wcssRange = maxWcss - minWcss || 1;
-
   const maxSil = Math.max(...pts.map((p) => p.silhouette), 0.05);
 
   const svgW = 500;
-  const svgH = 250;
+  const svgH = 240;
   const padL = 52;
   const padR = 20;
-  const padT = 22;
+  const padT = 20;
   const padB = 34;
   const plotW = svgW - padL - padR;
   const plotH = svgH - padT - padB;
@@ -99,8 +109,15 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
   const elbowX = elbowIdx >= 0 ? getX(elbowIdx) : padL;
   const elbowY = elbowIdx >= 0 ? getWcssY(pts[elbowIdx].inertia) : padT;
 
+  const guidanceMessage =
+    sweep.elbowK === sweep.bestSilhouetteK
+      ? t.optimalKStage.guidanceAligned.replace('{k}', String(sweep.elbowK))
+      : t.optimalKStage.guidanceSplit
+          .replace('{sil}', String(sweep.bestSilhouetteK))
+          .replace('{elbow}', String(sweep.elbowK));
+
   return (
-    <div className="p-5 lg:p-7 max-w-6xl mx-auto space-y-5">
+    <div className="p-5 lg:p-7 max-w-6xl mx-auto space-y-6">
       {isStale && (
         <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#92400E]">
           <span className="inline-flex items-center gap-2 font-medium">
@@ -119,35 +136,20 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
         </div>
       )}
 
-      {/* Calm Recommendations Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onApplyK(sweep.elbowK)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#2563EB] text-xs transition-colors"
-          >
-            <span className="text-[#6B7280]">{t.optimalKStage.recommendedElbow}:</span>
-            <span className="font-mono-num font-bold text-[#2563EB]">K = {sweep.elbowK}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onApplyK(sweep.bestSilhouetteK)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#EA580C] text-xs transition-colors"
-          >
-            <span className="text-[#6B7280]">{t.optimalKStage.recommendedSilhouette}:</span>
-            <span className="font-mono-num font-bold text-[#EA580C]">
-              K = {sweep.bestSilhouetteK}
-            </span>
-          </button>
+      {/* Stage Header */}
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight text-[#111827]">
+            {t.optimalKStage.pageTitle}
+          </h2>
+          <p className="mt-1 text-sm text-[#4B5563]">{t.optimalKStage.pageSubtitle}</p>
         </div>
 
         <button
           type="button"
           disabled={isComputing}
           onClick={onRunSweep}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E5E7EB] bg-white text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E5E7EB] bg-white text-xs font-medium text-[#374151] hover:bg-[#F9FAFB] shrink-0"
         >
           {isComputing ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -156,11 +158,42 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
           )}
           <span>{t.optimalKStage.rerunSweepBtn}</span>
         </button>
-      </div>
+      </header>
+
+      {/* Candidate Comparison & Decision Guidance */}
+      <section className="bg-white border border-[#E5E7EB] rounded-xl p-4 sm:p-5 space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => onApplyK(sweep.elbowK)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] hover:border-[#2563EB] text-xs transition-colors"
+          >
+            <span className="text-[#1E40AF] font-medium">{t.optimalKStage.recommendedElbow}:</span>
+            <span className="font-mono-num font-bold text-[#1D4ED8]">K = {sweep.elbowK}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onApplyK(sweep.bestSilhouetteK)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#FFF7ED] border border-[#FED7AA] hover:border-[#EA580C] text-xs transition-colors"
+          >
+            <span className="text-[#9A3412] font-medium">
+              {t.optimalKStage.recommendedSilhouette}:
+            </span>
+            <span className="font-mono-num font-bold text-[#C2410C]">
+              K = {sweep.bestSilhouetteK}
+            </span>
+          </button>
+        </div>
+
+        <p className="text-xs text-[#374151] leading-relaxed flex items-start gap-2">
+          <Info className="w-4 h-4 text-[#2563EB] shrink-0 mt-0.5" />
+          <span>{guidanceMessage}</span>
+        </p>
+      </section>
 
       {/* Side-by-Side: Elbow Curve + Orange-style Scoring Bars */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Left: Elbow Curve */}
         <section className="bg-white border border-[#E5E7EB] rounded-xl p-5">
           <h3 className="text-sm font-semibold text-[#111827]">{t.optimalKStage.elbowTitle}</h3>
           <p className="text-xs text-[#6B7280] mt-0.5 mb-3">{t.optimalKStage.elbowSubtitle}</p>
@@ -213,9 +246,25 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
               return (
                 <g
                   key={p.k}
-                  className="cursor-pointer"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${t.optimalKStage.useK} ${p.k}`}
+                  className="cursor-pointer focus:outline-none"
                   onClick={() => onApplyK(p.k)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onApplyK(p.k);
+                    }
+                  }}
                 >
+                  <rect
+                    x={cx - 16}
+                    y={padT}
+                    width={32}
+                    height={svgH - padT}
+                    fill="transparent"
+                  />
                   <circle
                     cx={cx}
                     cy={cy}
@@ -241,7 +290,6 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
           </svg>
         </section>
 
-        {/* Right: Orange-style Horizontal Silhouette Scoring List ("bigger is better") */}
         <section className="bg-white border border-[#E5E7EB] rounded-xl p-5">
           <h3 className="text-sm font-semibold text-[#111827]">
             {t.optimalKStage.silhouetteTitle}
@@ -259,8 +307,7 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
               return (
                 <div
                   key={pt.k}
-                  onClick={() => onApplyK(pt.k)}
-                  className={`py-2 px-2.5 flex items-center gap-3 rounded-lg cursor-pointer transition-colors ${
+                  className={`py-2 px-2.5 flex items-center gap-3 rounded-lg transition-colors ${
                     isActive ? 'bg-[#EFF6FF]/60' : 'hover:bg-[#F9FAFB]'
                   }`}
                 >
@@ -291,18 +338,15 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
                   </div>
 
                   {isActive && hasResult ? (
-                    <span className="w-20 text-right inline-flex items-center justify-end gap-1 text-xs font-semibold text-[#2563EB]">
+                    <span className="w-24 text-right inline-flex items-center justify-end gap-1 text-xs font-semibold text-[#2563EB]">
                       <Check className="w-3.5 h-3.5" />
                       {t.optimalKStage.activeK}
                     </span>
                   ) : (
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onApplyK(pt.k);
-                      }}
-                      className="w-20 text-right text-xs font-semibold text-[#2563EB] hover:underline"
+                      onClick={() => onApplyK(pt.k)}
+                      className="w-24 text-right text-xs font-semibold text-[#2563EB] hover:underline"
                     >
                       {t.optimalKStage.useK} {pt.k}
                     </button>
@@ -314,7 +358,7 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
         </section>
       </div>
 
-      {/* Friendly Tip + Optional Detailed Numbers */}
+      {/* Note + Optional Detailed Numbers */}
       <div className="flex flex-col gap-3">
         <p className="text-xs text-[#6B7280]">{t.optimalKStage.tipText}</p>
 

@@ -37,5 +37,6 @@
 
 - **Build / Typecheck**: `npm run build` (`tsc -b && vite build`)
 - **Tests**: `npm test` (`vitest run`)
+- **E2E Browser Walkthrough**: `npm run e2e` (`node scripts/e2e.mjs`)
 - **Dev Server**: `npm run dev`
 - **Production Preview**: `npm run preview`

@@ -1,3 +1,4 @@
+import { isSensitiveColumnName } from './csvParser';
 import type { AnalysisReportPayload, ClusteringResult, ParsedDataset, SweepResult } from '../types/clustering';
 
 function escapeCsvField(value: string | number | boolean | null | undefined): string {
@@ -12,10 +13,15 @@ function escapeCsvField(value: string | number | boolean | null | undefined): st
 export function buildClusteredDatasetCsv(
   dataset: ParsedDataset,
   result: ClusteringResult,
-  clusterNames: Record<number, string>
+  clusterNames: Record<number, string>,
+  includeSensitive = false
 ): string {
+  const exportHeaders = includeSensitive
+    ? dataset.headers
+    : dataset.headers.filter((h) => !isSensitiveColumnName(h));
+
   const headers = [
-    ...dataset.headers,
+    ...exportHeaders,
     'cluster_id',
     'cluster_label',
     'distance_to_centroid',
@@ -44,7 +50,7 @@ export function buildClusteredDatasetCsv(
   for (let rIdx = 0; rIdx < dataset.rows.length; rIdx++) {
     const row = dataset.rows[rIdx];
     const assigned = rowAssignmentMap.get(rIdx);
-    const baseValues = dataset.headers.map((h) => escapeCsvField(row[h]));
+    const baseValues = exportHeaders.map((h) => escapeCsvField(row[h]));
     if (assigned) {
       baseValues.push(
         escapeCsvField(assigned.clusterId),

@@ -1,136 +1,243 @@
-Sudah gua cek lagi. **Perkembangannya bagus. Mayoritas temuan audit sebelumnya sudah diperbaiki oleh agent.** Repository sekarang jauh lebih siap dibandingkan pemeriksaan sebelumnya.
+Gua cek ulang `main` sampai commit paling baru, dan kali ini fokus utamanya UI.
 
-Commit terbaru: `adc1662` — 20 Desember 2026.  
-[ Lihat commit terbaru](https://github.com/Fadhlijeu/data-mining-kmeans-web/commit/adc1662bfba0d87e393e903fa2ddbcf5c205510d)
+**Verdict brutal: 6/10.** UI-nya bersih dan fungsional, tetapi belum terasa seperti produk analytics yang matang. Saat ini tampilannya lebih mirip **admin dashboard akademik yang dirapikan** daripada sebuah K-Means workbench yang punya identitas kuat.
 
-## 1. Perbaikan sebelumnya
+Gua menilai dari source komponen, struktur layout, dan aturan responsifnya. Repo masih private dan workflow deployment masih manual, jadi belum ada live deployment yang bisa gua inspeksi pixel-by-pixel.
 
-Berikut statusnya:
+## 1. Kondisi terbaru
 
-| Temuan sebelumnya                                     | Status                               |
-| ----------------------------------------------------- | ------------------------------------ |
-| ID siswa bisa digunakan untuk clustering              | ✅ Diperbaiki                        |
-| Ganti bahasa memutus Web Worker                       | ✅ Diperbaiki                        |
-| Penanganan empty cluster                              | ✅ Diperbaiki dan ditambahkan test   |
-| Silhouette hasil sampling menyesatkan                 | ✅ Diperbaiki                        |
-| Hasil lama tetap terlihat setelah konfigurasi berubah | ✅ Ada stale-result warning          |
-| Perhitungan average score                             | ✅ Diperbaiki                        |
-| Sumber dataset tidak dicantumkan                      | ✅ Dicantumkan                       |
-| Email terlihat di preview                             | ✅ Disembunyikan secara default      |
-| Batas K tidak konsisten                               | ✅ Diseragamkan menjadi 2–10         |
-| Belum ada konfigurasi deployment                      | ✅ Workflow GitHub Pages ditambahkan |
+Commit terbaru: [`cba8887`](https://github.com/Fadhlijeu/data-mining-kmeans-web/commit/cba88870a8dc55b8ff9a301e1f6a262817437fd3), 20 Desember 2026.
 
-Ada penambahan pengujian untuk kasus ID, empty cluster, dan Silhouette sampling. Ini peningkatan yang cukup penting.
+Dua perubahan terakhir:
 
-## 2. Temuan yang masih tersisa
+- `fe274a6`: default workflow sekarang dimulai dengan Elbow dan Silhouette sweep (`K=2..10`). Dataset juga berganti menjadi `student_scores.csv` dengan 1.990 baris.
+- `cba8887`: memperbaiki label `K = 10` yang sebelumnya berpotensi terpotong atau turun baris.
 
-Ada beberapa hal yang menurut gua belum selesai.
+CI terbaru berhasil menjalankan `npm ci`, `npm test`, dan `npm run build`. Tetapi Playwright E2E yang disebutkan di `HANDOFF.md` belum masuk workflow CI. Jadi jangan samakan hasil CI hijau dengan verifikasi seluruh interaksi browser.
 
-### P1 — Penggantian dataset saat clustering berlangsung
+## 2. Penilaian UI
 
-Ini bug yang masih perlu diperbaiki.
+| Area               |    Nilai | Penilaian                                                   |
+| ------------------ | -------: | ----------------------------------------------------------- |
+| Visual identity    |   5,5/10 | Terlalu generik, belum punya karakter                       |
+| Visual hierarchy   |     6/10 | Elemen penting belum cukup menonjol                         |
+| Desktop experience |     7/10 | Struktur sidebar dan workspace masuk akal                   |
+| Mobile experience  |   4,5/10 | Visualisasi dan tabel terlalu padat                         |
+| Data readability   |   5,5/10 | Terlalu banyak teks kecil dan tabel                         |
+| Accessibility      |   4,5/10 | Interaksi chart dan beberapa kontrol kurang aksesibel       |
+| **Keseluruhan**    | **6/10** | **Layak sebagai MVP, belum layak disebut polished product** |
 
-Skenarionya:
+### A. Identitas visual: terlalu generik
 
-1. Pengguna mengunggah dataset A.
-2. Pengguna menjalankan clustering.
-3. Sebelum proses selesai, pengguna mengunggah dataset B.
-4. Proses clustering dataset A selesai.
+Masalah paling mendasar ada pada komposisi visual.
 
-Di `App.tsx`, ketika dataset baru dimuat, hasil sebelumnya memang dihapus. Namun, request Web Worker yang sedang berjalan tidak dibatalkan atau diinvalidasi.
+Sebagian besar elemen menggunakan pola yang sama:
 
-Akibatnya, hasil dataset A masih berpotensi masuk ke tampilan dataset B.
+- Background abu-abu sangat muda.
+- Panel putih.
+- Border abu-abu tipis.
+- Rounded card.
+- Teks kecil.
+- Aksen biru.
 
-**Solusi:** batalkan atau invalidasi request ketika dataset diganti. Gunakan dataset revision ID agar setiap hasil hanya diterima apabila berasal dari dataset yang masih aktif.
+Pola ini konsisten, tetapi terlalu monoton. Hampir semua informasi punya bobot visual yang sama. Akibatnya, mata tidak langsung tahu bagian mana yang paling penting.
 
-### P1 — Default aplikasi masih langsung menggunakan K=4
+Bukan berarti harus dibuat gelap atau penuh gradient. Aplikasi analitik memang membutuhkan visual yang tenang. Tetapi _calm_ bukan berarti semua elemen harus terlihat sama.
 
-Di `App.tsx`:
+**Yang harus diubah:** buat hierarki yang lebih jelas antara judul halaman, konteks dataset, hasil utama, visualisasi, dan detail teknis. Pertahankan warna netral, tetapi gunakan ukuran, kontras, dan komposisi yang lebih berani.
 
-```ts
-const DEFAULT_CONFIG = {
-  kMode: "fixed",
-  k: 4,
-  kMin: 2,
-  kMax: 8,
-  // ...
-};
+### B. Data Stage: belum terasa sebagai halaman analisis data
+
+Ini salah satu bagian yang paling perlu dibenahi.
+
+Ketika dataset berhasil dimuat, tampilan langsung memperlihatkan nama file, jumlah baris, jumlah kolom, status missing value, lalu tabel statistik kolom.
+
+Masalahnya:
+
+1. Tidak ada judul halaman yang jelas seperti _Pemeriksaan Dataset_.
+2. Tabel statistik langsung menjadi elemen utama.
+3. Ringkasan data belum benar-benar memberikan gambaran kualitas dataset.
+4. Informasi duplikasi tersedia di struktur dataset, tetapi tidak terlihat sebagai indikator utama di halaman.
+5. Statistik tambahan baru muncul setelah pengguna membuka detail teknis.
+
+Tabelnya berguna, tetapi **summary seharusnya membantu memahami dataset sebelum pengguna membaca tabel**.
+
+Gua lebih memilih struktur seperti ini:
+
+- Bagian atas: nama dataset, asal data, dan status pemrosesan.
+- Ringkasan kualitas: jumlah data, atribut, missing values, duplikasi, dan outlier.
+- Bagian utama: profil atribut, dengan fokus visual pada tujuh mata pelajaran.
+- Detail tabel mentah dipisahkan ke tampilan preview.
+
+Jangan sekadar menambah lima kartu statistik generik. Buat ringkasan yang benar-benar membantu pengguna memutuskan apakah dataset layak dianalisis.
+
+### C. Sidebar: fungsional, tetapi terlalu padat
+
+Sidebar 288 px menampung dataset, pemilihan fitur, pengaturan K-Means, standardisasi, opsi lanjutan, dan tombol utama.
+
+Strukturnya masuk akal, tetapi ada beberapa masalah UX:
+
+- Pemilihan fitur tersedia di sidebar dan di tabel Data Stage. Ini dua tempat untuk mengubah konfigurasi yang sama.
+- Chip tujuh mata pelajaran mudah dipahami, tetapi ketika kolom bertambah, sidebar berpotensi menjadi panjang.
+- Pengaturan K dan rentang K bersaing dengan pengaturan fitur untuk mendapatkan perhatian.
+- Opsi lanjutan memang sudah disembunyikan, tetapi seluruh bagian utama masih selalu terbuka.
+- Tidak ada ringkasan konfigurasi yang cukup jelas sebelum analisis dijalankan.
+
+**Rekomendasi:** jadikan sidebar tempat utama untuk konfigurasi. Di Data Stage, tabel cukup menampilkan status atribut dan menyediakan tindakan menuju konfigurasi fitur. Hindari dua kontrol yang mengubah state sama.
+
+Satu hal yang sudah benar: tombol analisis tetap berada di bagian bawah sidebar. Pertahankan pola itu.
+
+### D. Optimal K: hasilnya ada, tetapi belum cukup komunikatif
+
+Dua grafik Elbow dan Silhouette sudah tepat untuk kebutuhan aplikasi. Namun, tampilannya masih cenderung seperti dua komponen grafik yang ditempel berdampingan.
+
+Masalahnya bukan pada keberadaan grafik, tetapi pada cara aplikasi membantu pengguna mengambil keputusan.
+
+Sekarang pengguna melihat dua rekomendasi:
+
+- Saran Elbow.
+- Skor Silhouette tertinggi.
+
+Keduanya tampak seperti dua pilihan yang sederajat. Padahal, keduanya bisa memberikan rekomendasi K yang berbeda.
+
+Aplikasi seharusnya memberikan penjelasan singkat saat keduanya berbeda: apa konsekuensi memilih masing-masing kandidat, dan mengapa interpretasi profil cluster tetap diperlukan.
+
+Satu hal lain: istilah **“K Terbaik” atau “K Optimal” terlalu absolut**. Elbow merupakan pendekatan heuristik, sedangkan Silhouette mengukur kualitas pemisahan cluster. Keduanya membantu mengevaluasi kandidat, bukan membuktikan satu K pasti paling benar.
+
+Gua akan mengganti bahasa UI menjadi **“Evaluasi Kandidat K”**, lalu menyebut angka yang disarankan secara eksplisit.
+
+### E. Results: paling penting, tetapi belum paling kuat secara visual
+
+Halaman hasil merupakan bagian yang seharusnya menjadi pusat pengalaman aplikasi.
+
+Komposisinya sekarang:
+
+- Chip cluster di bagian atas.
+- Informasi teknis yang bisa dibuka.
+- Scatter plot.
+- Panel identitas cluster, heatmap, dan profil.
+
+Secara struktur ini sudah baik. Namun, hierarki informasinya masih kurang kuat.
+
+**Masalah utamanya:**
+
+1. Tidak ada heading utama yang menjelaskan bahwa pengguna sedang melihat hasil analisis.
+2. Scatter plot dan panel interpretasi belum punya perbedaan bobot visual yang cukup jelas.
+3. Informasi teknis tersembunyi, tetapi ringkasan hasil utama juga belum cukup menonjol.
+4. Cluster selector berbentuk chip bisa diklik, tetapi elemen induknya berupa `div` interaktif yang tidak memiliki perilaku keyboard semestinya.
+5. Mengganti nama cluster melalui input inline masih memiliki perilaku Escape/blur yang perlu diperbaiki.
+
+Gua ingin halaman ini menjawab tiga pertanyaan secara berurutan:
+
+**Bagaimana hasil pengelompokannya?**  
+Tampilkan distribusi cluster dan kualitas hasil.
+
+**Apa perbedaan masing-masing cluster?**  
+Tampilkan scatter plot dan profil nilai.
+
+**Siapa saja anggotanya?**  
+Sediakan akses langsung ke daftar anggota.
+
+Saat ini ketiganya sudah ada, tetapi belum cukup terasa sebagai satu alur interpretasi.
+
+### F. Scatter plot: masalah responsif paling serius
+
+Ini temuan UI paling konkret.
+
+`ScatterPlotCanvas.tsx` menggunakan ukuran internal tetap:
+
+```tsx
+const width = 640;
+const height = 430;
 ```
 
-Artinya, ketika pengguna pertama kali menjalankan aplikasi, alur default-nya langsung melakukan clustering dengan empat kelompok.
+Kemudian canvas dipaksa mengikuti lebar kontainer:
 
-Padahal penelitian kita menggunakan Elbow Method untuk membantu menentukan jumlah cluster.
+```tsx
+style={{
+  width: '100%',
+  height: 'auto',
+  aspectRatio: `${width} / ${height}`
+}}
+```
 
-Saran gua:
+Di layar desktop, pendekatan ini masih masuk akal. Tetapi di layar 390 px, canvas akan menyusut cukup jauh.
 
-- Jadikan `kMode: 'range'` sebagai default.
-- Jalankan Elbow dan Silhouette terlebih dahulu.
-- Pengguna memilih K berdasarkan hasil evaluasi.
-- Baru jalankan clustering final.
+Efeknya:
 
-K=4 jangan dijadikan pilihan awal tanpa dasar analisis.
+- Label sumbu ikut mengecil.
+- Angka pada grid sulit dibaca.
+- Titik data terlihat lebih rapat.
+- Tooltip hanya bisa dimunculkan melalui `onMouseMove`.
+- Tidak ada interaksi sentuh yang setara untuk pengguna ponsel.
 
-### P2 — Pengujian UI belum masuk CI
+Jadi, klaim bahwa aplikasinya sudah responsif belum cukup kuat. Layout memang berubah menjadi satu kolom, tetapi **visualisasi utamanya belum benar-benar dioptimalkan untuk layar kecil**.
 
-GitHub Actions terbaru berhasil menjalankan:
+Solusinya bukan sekadar memperbesar font. Gunakan ukuran plot yang adaptif, skala label berdasarkan lebar aktual, dan sediakan interaksi sentuh atau alternatif informasi untuk perangkat tanpa hover.
 
-- `npm ci`
-- `npm test`
-- `npm run build`
+### G. Members & Export: padat dan berisiko
 
-[Periksa hasil CI terbaru](https://github.com/Fadhlijeu/data-mining-kmeans-web/actions/runs/50609743483).
+Tabel anggota menggabungkan metadata siswa, nilai mata pelajaran, rata-rata, dan informasi teknis. Ini berguna, tetapi pada dataset dengan banyak kolom, pengguna harus melakukan horizontal scrolling.
 
-Namun, workflow CI belum menjalankan browser-based E2E testing. Dokumen HANDOFF menyebutkan pengujian Playwright sudah dilakukan, tetapi hal tersebut belum menjadi bagian dari pemeriksaan otomatis setiap push.
+Beberapa perbaikan yang layak:
 
-Sebaiknya tambahkan pengujian otomatis untuk alur upload CSV → clustering → results → export.
+- Pisahkan kolom identitas dan nilai dengan visual hierarchy yang lebih jelas.
+- Pertahankan kolom nomor dan cluster saat tabel digeser.
+- Beri kontrol untuk memilih kolom yang ditampilkan.
+- Buat kontrol ekspor terasa sebagai satu kelompok tindakan, bukan tiga tombol yang berebut perhatian.
 
-### P2 — Privasi saat ekspor
+Ada juga masalah privasi yang belum selesai: preview menyembunyikan email secara default, tetapi `buildClusteredDatasetCsv()` tetap mengekspor seluruh `dataset.headers`. Jadi kolom email masih ikut dalam CSV hasil clustering.
 
-Email sudah disembunyikan dari preview secara default. Namun, ekspor CSV lengkap masih menyertakan seluruh kolom asli dataset.
+Lebih buruk lagi, pada dataset tertentu, `MembersExportStage` bisa menampilkan metadata alternatif yang mencakup kolom sensitif. Pengaturan sembunyikan kolom sensitif pada Data Stage tidak otomatis berlaku di sana.
 
-Untuk dataset sintetis SC tidak terlalu bermasalah. Tetapi aplikasi juga menerima CSV lain yang mungkin berisi data pribadi.
-
-Saran: sediakan opsi untuk mengecualikan kolom sensitif saat ekspor.
-
----
-
-## 3. Status deployment
-
-Agent sudah menambahkan:
-
-`.github/workflows/deploy.yml`
-
-Namun, workflow tersebut masih menggunakan `workflow_dispatch`, artinya deployment harus dipicu secara manual. Dari daftar Actions yang gua periksa, belum ada deployment yang berhasil dijalankan.
-
-Ada satu kendala tambahan: repository masih private. GitHub Pages pada GitHub Free untuk akun personal hanya tersedia untuk repository public. Repository private membutuhkan paket yang mendukungnya, seperti GitHub Pro. [GitHub Docs](https://docs.github.com/en/get-started/learning-about-github/githubs-plans?utm_source=chatgpt.com)
-
-Jadi, konfigurasi deployment sudah ada, tetapi website belum terbukti online.
+Tambahkan kontrol kolom sensitif yang konsisten dan jadikan pengecualian data sensitif sebagai default saat ekspor.
 
 ---
 
-## 4. Catatan penelitian yang tidak boleh dilupakan
+## 3. Temuan yang lebih serius daripada tampilan
 
-Satu hal masih sama: dataset SC berasal dari Sling Academy dan merupakan data siswa sintetis/fiktif.
+Ada dua masalah implementasi yang tetap perlu diperhatikan.
 
-Bagusnya, agent sekarang sudah mencantumkan keterbatasan ini di README dan antarmuka aplikasi.
+| Prioritas | Temuan                                                                                | Dampak                                                                         |
+| --------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| P1        | Upload dataset baru ketika Web Worker masih menghitung belum membatalkan request lama | Hasil dataset lama berpotensi masuk ke dataset baru                            |
+| P1        | CSV ekspor masih membawa seluruh kolom sumber, termasuk email                         | Informasi sensitif dapat ikut tersebar                                         |
+| P2        | E2E Playwright belum menjadi bagian CI                                                | Perubahan UI bisa lolos meski interaksi browser rusak                          |
+| P2        | Identitas dataset pada signature hanya memakai nama file dan konfigurasi              | Dataset berbeda dengan nama sama berpotensi tidak terdeteksi sebagai perubahan |
 
-Namun, jangan mengklaim hasil clustering menggambarkan kondisi nyata siswa. Dataset ini cocok untuk demonstrasi algoritma dan pengujian aplikasi, bukan untuk menarik kesimpulan empiris tentang populasi siswa nyata.
+Khusus race condition, `applyCsvText()` sudah menghapus hasil lama, tetapi belum menginvalidasi `activeRequestIdRef` dan `pendingPostActionRef`. Ini berarti respons dari worker lama masih bisa diterima setelah dataset diganti.
 
-## 5. Penilaian akhir
+---
 
-| Aspek                             | Status                       |
-| --------------------------------- | ---------------------------- |
-| Fungsionalitas utama              | ✅ Baik                      |
-| Implementasi K-Means              | ✅ Baik                      |
-| Elbow dan Silhouette              | ✅ Baik                      |
-| Visualisasi                       | ✅ Sudah tersedia            |
-| Pengolahan CSV                    | ✅ Baik                      |
-| Penanganan edge case              | ✅ Jauh lebih baik           |
-| Pengujian otomatis                | ✅ Build dan unit test lulus |
-| Race condition pergantian dataset | ⚠️ Masih perlu diperbaiki    |
-| Alur metodologi Elbow             | ⚠️ Default perlu diubah      |
-| Deployment online                 | ⚠️ Belum dilakukan           |
+## 4. Prioritas redesign
 
-**Kesimpulan gua: tidak perlu membangun ulang aplikasi.** Fondasinya sudah benar dan layak dilanjutkan.
+Gua tidak menyarankan mengganti seluruh UI dari nol. Fondasinya sudah cukup baik. Yang dibutuhkan adalah perbaikan komposisi dan pengalaman analisis.
 
-Prioritas selanjutnya adalah memperbaiki race condition pergantian dataset, menjadikan Elbow sebagai alur default, dan menguji aplikasi secara langsung di browser. Setelah itu, fokus bisa beralih ke persiapan demonstrasi dan laporan penelitian.
+Urutan pengerjaan yang gua rekomendasikan:
+
+| Urutan | Perubahan                                                             | Prioritas |
+| ------ | --------------------------------------------------------------------- | --------- |
+| 1      | Perbaiki responsive scatter plot dan interaksi mobile                 | P1        |
+| 2      | Buat hierarchy halaman yang konsisten: heading, konteks, konten utama | P1        |
+| 3      | Sederhanakan Data Stage dan hilangkan duplikasi kontrol fitur         | P1        |
+| 4      | Perkuat interpretasi hasil dan keputusan kandidat K                   | P2        |
+| 5      | Rapikan tabel anggota dan kontrol ekspor                              | P2        |
+| 6      | Perbaiki keyboard accessibility dan state interaktif                  | P2        |
+| 7      | Tambahkan identitas visual yang lebih khas tanpa membuatnya ramai     | P2        |
+
+## Kesimpulan
+
+Yang sudah dimiliki aplikasi:
+
+- Alur analisis yang masuk akal.
+- Sidebar konfigurasi yang fungsional.
+- Tabel dan visualisasi yang relevan.
+- Palet warna konsisten.
+- Progressive disclosure untuk pengaturan teknis.
+- Alur Elbow-first yang sekarang sudah sesuai dengan tujuan penelitian.
+
+Yang belum dimiliki: **visual hierarchy yang kuat, pengalaman mobile yang benar-benar matang, dan identitas produk yang membedakannya dari dashboard template biasa.**
+
+Jangan habiskan waktu untuk menambahkan gradient, animasi, bayangan, atau glassmorphism. Masalah utamanya bukan kurang dekorasi. Masalahnya adalah komposisi, prioritas informasi, dan bagaimana pengguna memahami hasil analisis.
+
+**Target berikutnya seharusnya bukan menambah fitur K-Means. Targetnya membuat empat tahap yang sudah ada terasa seperti satu aplikasi analisis data yang utuh.**

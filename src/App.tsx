@@ -45,6 +45,7 @@ export function App() {
   const [dataset, setDataset] = useState<ParsedDataset | null>(null);
   const [parseError, setParseError] = useState<string | null>(null);
   const [loadingBenchmark, setLoadingBenchmark] = useState(false);
+  const [showSensitiveCols, setShowSensitiveCols] = useState(false);
 
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
   const [config, setConfig] = useState<KMeansConfig>(DEFAULT_CONFIG);
@@ -62,10 +63,12 @@ export function App() {
   const workerRef = useRef<Worker | null>(null);
   const activeRequestIdRef = useRef<string | null>(null);
   const pendingPostActionRef = useRef<((res: WorkerResponse) => void) | null>(null);
+  const isComputingRef = useRef(false);
+  isComputingRef.current = isComputing;
   const progressPrefixRef = useRef<string>(t.sidebar.runningProgress);
   progressPrefixRef.current = t.sidebar.runningProgress;
 
-  useEffect(() => {
+  const spawnWorker = useCallback(() => {
     const worker = new Worker(new URL('./workers/clustering.worker.ts', import.meta.url), {
       type: 'module',
     });
@@ -79,6 +82,7 @@ export function App() {
         return;
       }
 
+      activeRequestIdRef.current = null;
       setIsComputing(false);
       setProgressText(null);
 
@@ -89,20 +93,39 @@ export function App() {
 
       setWorkerError(null);
       pendingPostActionRef.current?.(msg);
+      pendingPostActionRef.current = null;
     };
 
     worker.onerror = (err) => {
+      activeRequestIdRef.current = null;
+      pendingPostActionRef.current = null;
       setIsComputing(false);
       setProgressText(null);
       setWorkerError(err.message || 'Clustering worker error');
     };
 
     workerRef.current = worker;
+    return worker;
+  }, []);
+
+  useEffect(() => {
+    spawnWorker();
     return () => {
-      worker.terminate();
+      workerRef.current?.terminate();
       workerRef.current = null;
     };
-  }, []);
+  }, [spawnWorker]);
+
+  const cancelInFlightWork = useCallback(() => {
+    activeRequestIdRef.current = null;
+    pendingPostActionRef.current = null;
+    if (isComputingRef.current && workerRef.current) {
+      workerRef.current.terminate();
+      spawnWorker();
+    }
+    setIsComputing(false);
+    setProgressText(null);
+  }, [spawnWorker]);
 
   const applyCsvText = useCallback(
     (
@@ -118,6 +141,7 @@ export function App() {
           fileSize,
           delim === 'auto' ? undefined : delim
         );
+        cancelInFlightWork();
         setRawCsvState({ text, fileName, fileSize });
         setDataset(parsed);
         setParseError(null);
@@ -133,7 +157,7 @@ export function App() {
         setParseError(err instanceof Error ? err.message : 'Failed to parse CSV file.');
       }
     },
-    []
+    [cancelInFlightWork]
   );
 
   const handleUploadFile = async (file: File) => {
@@ -203,7 +227,7 @@ export function App() {
 
   const buildClusterSig = (cfg: KMeansConfig, features: string[]) =>
     JSON.stringify({
-      file: dataset?.fileName ?? '',
+      fingerprint: dataset?.fingerprint ?? '',
       delim: delimiterChoice,
       features: [...features].sort(),
       k: cfg.k,
@@ -217,7 +241,7 @@ export function App() {
 
   const buildSweepSig = (cfg: KMeansConfig, features: string[]) =>
     JSON.stringify({
-      file: dataset?.fileName ?? '',
+      fingerprint: dataset?.fingerprint ?? '',
       delim: delimiterChoice,
       features: [...features].sort(),
       kMin: cfg.kMin,
@@ -318,7 +342,7 @@ export function App() {
               onClick={() => setMobileSidebarOpen(false)}
             />
           )}
-          <div className="relative z-10 h-full w-[288px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-[292px] max-w-[85vw]">
             <SidebarConfig
               t={t}
               dataset={dataset}
@@ -351,7 +375,9 @@ export function App() {
               t={t}
               dataset={dataset}
               selectedFeatures={selectedFeatures}
-              onToggleFeature={handleToggleFeature}
+              showSensitiveCols={showSensitiveCols}
+              onToggleSensitiveCols={setShowSensitiveCols}
+              onOpenSidebar={() => setMobileSidebarOpen(true)}
               onUploadFile={handleUploadFile}
               onLoadBenchmark={handleLoadBenchmark}
               loadingBenchmark={loadingBenchmark}
@@ -386,6 +412,7 @@ export function App() {
                 setClusterNames((prev) => ({ ...prev, [clusterId]: newName }))
               }
               onRunKMeans={() => runClusteringForK(config.k, 'results')}
+              onGoToMembers={() => setActiveTab('members')}
               hasMinFeatures={selectedFeatures.length >= 2}
             />
           )}
@@ -397,6 +424,8 @@ export function App() {
               result={clusteringResult}
               sweep={sweepResult}
               clusterNames={clusterNames}
+              showSensitiveCols={showSensitiveCols}
+              onToggleSensitiveCols={setShowSensitiveCols}
             />
           )}
         </main>

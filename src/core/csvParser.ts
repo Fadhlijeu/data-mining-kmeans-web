@@ -2,6 +2,29 @@ import type { ColumnKind, ColumnProfile, ParsedDataset } from '../types/clusteri
 
 const MISSING_TOKENS = new Set(['', 'na', 'n/a', 'nan', 'null', 'none', 'undefined', '-']);
 
+export function isSensitiveColumnName(name: string): boolean {
+  const lower = name.toLowerCase().trim();
+  return (
+    lower.includes('email') ||
+    lower.includes('e-mail') ||
+    lower.includes('phone') ||
+    lower.includes('telepon') ||
+    lower.includes('mobile') ||
+    lower === 'nik' ||
+    lower.includes('address') ||
+    lower.includes('alamat')
+  );
+}
+
+function computeContentFingerprint(text: string, fileName: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return `${fileName}:${text.length}:${(hash >>> 0).toString(16)}`;
+}
+
 export function detectDelimiter(sampleText: string): ',' | ';' | '\t' {
   const firstLines = sampleText.split(/\r?\n/).slice(0, 5).filter((line) => line.trim().length > 0);
   if (firstLines.length === 0) return ',';
@@ -317,6 +340,7 @@ export function parseAndProfileCsv(
   });
 
   return {
+    fingerprint: computeContentFingerprint(cleaned, fileName),
     fileName,
     fileSizeBytes,
     delimiter,

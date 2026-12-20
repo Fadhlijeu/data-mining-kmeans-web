@@ -198,12 +198,16 @@ describe('End-to-End Pipeline on student_scores.csv (1,990 rows x 7 attributes)'
     expect(pcaSum).toBeGreaterThan(0.3);
     expect(pcaSum).toBeLessThanOrEqual(1.0001);
 
-    // Check exports
+    // Check exports: email excluded by default, included when explicitly opted in
     const customNames = { 0: 'STEM High' };
     const clusteredCsv = buildClusteredDatasetCsv(ds, result, customNames);
     expect(clusteredCsv.split('\r\n').length).toBe(1991);
     expect(clusteredCsv).toContain('STEM High');
     expect(clusteredCsv).toContain(',exact');
+    expect(clusteredCsv.split('\r\n')[0]).not.toContain('email');
+
+    const clusteredWithEmail = buildClusteredDatasetCsv(ds, result, customNames, true);
+    expect(clusteredWithEmail.split('\r\n')[0]).toContain('email');
 
     const centroidsCsv = buildCentroidsCsv(result, customNames);
     expect(centroidsCsv.split('\r\n').length).toBe(5);
