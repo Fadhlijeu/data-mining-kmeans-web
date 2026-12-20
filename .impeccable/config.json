@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-20T10:33:02.789Z",
+        "reason": "Intentional warm alabaster-linen desk surface for beginner-friendly tactile skeuomorphic lab notebook UI"
+      }
+    ]
+  }
+}
