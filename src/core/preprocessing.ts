@@ -11,6 +11,13 @@ export function prepareFeatureMatrix(
     throw new Error('Select at least 2 numeric features for K-Means clustering.');
   }
 
+  for (const feat of selectedFeatures) {
+    const col = dataset.columns.find((c) => c.name === feat);
+    if (!col || col.kind !== 'numeric') {
+      throw new Error(`Column "${feat}" is not a valid numeric clustering feature.`);
+    }
+  }
+
   const featureCount = selectedFeatures.length;
   const parsedRows: Array<{ index: number; values: Array<number | null> }> = [];
 

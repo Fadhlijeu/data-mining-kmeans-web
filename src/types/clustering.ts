@@ -134,12 +134,13 @@ export interface ClusteringResult {
   stds: number[];
   assignments: number[]; // Length = N (0..K-1)
   distancesToCentroid: number[]; // Length = N (Euclidean distance in active clustering space)
-  sampleSilhouettes: number[]; // Length = N
+  sampleSilhouettes: Array<number | null>; // Length = N (null when row excluded from stratified sampling)
   centroidsOriginal: number[][]; // K x D
   centroidsScaled: number[][]; // K x D
   inertia: number;
   silhouetteScore: number;
   silhouetteSampled: boolean;
+  silhouetteEvaluatedCount: number;
   dbi: number;
   iterations: number;
   converged: boolean;
@@ -160,6 +161,8 @@ export interface AnalysisReportPayload {
     k: number;
     inertiaWCSS: number;
     silhouetteScore: number;
+    silhouetteSampled: boolean;
+    silhouetteEvaluatedCount: number;
     daviesBouldinIndex: number;
     iterations: number;
     converged: boolean;

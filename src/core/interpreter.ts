@@ -12,7 +12,7 @@ export function buildClusterProfiles(
   matrix: PreparedMatrix,
   assignments: number[],
   distancesToCentroid: number[],
-  sampleSilhouettes: number[],
+  sampleSilhouettes: Array<number | null>,
   clusterSilhouettes: number[],
   k: number
 ): ClusterProfile[] {
@@ -64,9 +64,14 @@ export function buildClusterProfiles(
 
     let distSum = 0;
     let silSum = 0;
+    let silCount = 0;
     for (const i of members) {
       distSum += distancesToCentroid[i];
-      silSum += sampleSilhouettes[i];
+      const silVal = sampleSilhouettes[i];
+      if (silVal !== null) {
+        silSum += silVal;
+        silCount++;
+      }
     }
 
     const featureStats: ClusterFeatureStat[] = matrix.features.map((feat, d) => {
@@ -152,7 +157,7 @@ export function buildClusterProfiles(
       defaultLabel: `Cluster ${c + 1}`,
       size,
       percentage,
-      meanSilhouette: clusterSilhouettes[c] ?? (size > 0 ? silSum / size : 0),
+      meanSilhouette: clusterSilhouettes[c] ?? (silCount > 0 ? silSum / silCount : 0),
       meanDistance: size > 0 ? distSum / size : 0,
       overallMeanScore,
       globalMeanScore,

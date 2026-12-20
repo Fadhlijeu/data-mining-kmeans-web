@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Loader2, Play, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Loader2, Play, RefreshCw } from 'lucide-react';
 import { formatNumber } from '../constants/palette';
 import type { TranslationStrings } from '../i18n/translations';
 import type { SweepResult } from '../types/clustering';
@@ -7,6 +7,7 @@ import type { SweepResult } from '../types/clustering';
 interface OptimalKStageProps {
   t: TranslationStrings;
   sweep: SweepResult | null;
+  isStale: boolean;
   activeK: number;
   hasResult: boolean;
   hasDataset: boolean;
@@ -20,6 +21,7 @@ interface OptimalKStageProps {
 export const OptimalKStage: React.FC<OptimalKStageProps> = ({
   t,
   sweep,
+  isStale,
   activeK,
   hasResult,
   hasDataset,
@@ -99,6 +101,24 @@ export const OptimalKStage: React.FC<OptimalKStageProps> = ({
 
   return (
     <div className="p-5 lg:p-7 max-w-6xl mx-auto space-y-5">
+      {isStale && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#92400E]">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
+            <span>{t.optimalKStage.staleBanner}</span>
+          </span>
+          <button
+            type="button"
+            disabled={isComputing || !hasMinFeatures}
+            onClick={onRunSweep}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#D97706] text-white font-semibold hover:bg-[#B45309] disabled:opacity-40"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{t.optimalKStage.rerunSweepBtn}</span>
+          </button>
+        </div>
+      )}
+
       {/* Calm Recommendations Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">

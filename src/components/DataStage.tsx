@@ -29,9 +29,28 @@ export const DataStage: React.FC<DataStageProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [viewMode, setViewMode] = useState<'summary' | 'preview'>('summary');
   const [showTechStats, setShowTechStats] = useState(false);
+  const [showSensitiveCols, setShowSensitiveCols] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const pageSize = 15;
+
+  const isSensitiveColumn = (name: string) => {
+    const lower = name.toLowerCase();
+    return lower.includes('email') || lower.includes('phone') || lower.includes('telepon');
+  };
+
+  const visibleHeaders = useMemo(() => {
+    if (!dataset) return [];
+    if (showSensitiveCols) return dataset.headers;
+    return dataset.headers.filter((h) => !isSensitiveColumn(h));
+  }, [dataset, showSensitiveCols]);
+
+  const hasHiddenSensitiveCols = useMemo(
+    () => Boolean(dataset?.headers.some(isSensitiveColumn)),
+    [dataset]
+  );
+
+  const isScDataset = dataset?.fileName.toLowerCase().includes('student-scores') ?? false;
 
   const filteredRows = useMemo(() => {
     if (!dataset) return [];
@@ -107,12 +126,23 @@ export const DataStage: React.FC<DataStageProps> = ({
             <p className="mt-1 text-xs text-[#6B7280]">{t.dataStage.dropzoneMeta}</p>
           </div>
 
-          <div className="mt-6 flex justify-end">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#F3F4F6]">
+            <p className="text-[11px] text-[#6B7280] max-w-md leading-relaxed">
+              {t.dataStage.scAttribution}{' '}
+              <a
+                href="https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#2563EB] underline hover:text-[#1D4ED8]"
+              >
+                {t.dataStage.scAttributionLink}
+              </a>
+            </p>
             <button
               type="button"
               disabled={loadingBenchmark}
               onClick={onLoadBenchmark}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#111827] text-white text-sm font-semibold hover:bg-[#1F2937] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#111827] text-white text-sm font-semibold hover:bg-[#1F2937] disabled:opacity-50 transition-colors shrink-0"
             >
               {loadingBenchmark ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -227,7 +257,7 @@ export const DataStage: React.FC<DataStageProps> = ({
               </thead>
               <tbody className="divide-y divide-[#F3F4F6]">
                 {dataset.columns.map((col) => {
-                  const canSelect = col.kind === 'numeric' || col.kind === 'identifier';
+                  const canSelect = col.kind === 'numeric';
                   const isSelected = selectedFeatures.includes(col.name);
                   return (
                     <tr
@@ -291,18 +321,32 @@ export const DataStage: React.FC<DataStageProps> = ({
       ) : (
         <section className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
           <div className="px-5 py-3 border-b border-[#E5E7EB] bg-[#F9FAFB] flex flex-wrap items-center justify-between gap-3">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(0);
-                }}
-                placeholder={t.dataStage.searchPlaceholder}
-                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-white w-60"
-              />
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(0);
+                  }}
+                  placeholder={t.dataStage.searchPlaceholder}
+                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E5E7EB] bg-white w-60"
+                />
+              </div>
+
+              {hasHiddenSensitiveCols && (
+                <label className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showSensitiveCols}
+                    onChange={(e) => setShowSensitiveCols(e.target.checked)}
+                    className="rounded border-[#D1D5DB] text-[#2563EB]"
+                  />
+                  <span>{t.dataStage.showSensitiveCols}</span>
+                </label>
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs text-[#6B7280] font-mono-num">
@@ -335,7 +379,7 @@ export const DataStage: React.FC<DataStageProps> = ({
               <thead>
                 <tr className="border-b border-[#E5E7EB] text-[#4B5563]">
                   <th className="py-2.5 px-3 font-mono-num text-[#9CA3AF] w-10">#</th>
-                  {dataset.headers.map((header) => {
+                  {visibleHeaders.map((header) => {
                     const isFeature = selectedFeatures.includes(header);
                     return (
                       <th
@@ -354,7 +398,7 @@ export const DataStage: React.FC<DataStageProps> = ({
                 {pagedRows.map(({ idx, row }) => (
                   <tr key={idx} className="hover:bg-[#F9FAFB]">
                     <td className="py-2 px-3 font-mono-num text-[#9CA3AF]">{idx + 1}</td>
-                    {dataset.headers.map((header) => {
+                    {visibleHeaders.map((header) => {
                       const isFeature = selectedFeatures.includes(header);
                       return (
                         <td
@@ -373,6 +417,20 @@ export const DataStage: React.FC<DataStageProps> = ({
             </table>
           </div>
         </section>
+      )}
+
+      {isScDataset && (
+        <p className="text-[11px] text-[#6B7280] leading-relaxed">
+          {t.dataStage.scAttribution}{' '}
+          <a
+            href="https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#2563EB] underline hover:text-[#1D4ED8]"
+          >
+            {t.dataStage.scAttributionLink}
+          </a>
+        </p>
       )}
     </div>
   );

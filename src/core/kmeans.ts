@@ -153,23 +153,25 @@ function runSingleLloyd(
       }
     }
 
-    // Re-seed any empty cluster to the farthest data point from its current centroid
+    // Re-seed any empty cluster using the farthest point from a cluster with > 1 member
     for (let c = 0; c < k; c++) {
       if (counts[c] === 0) {
-        let farthestIdx = 0;
+        let farthestIdx = -1;
         let maxSq = -1;
         for (let i = 0; i < n; i++) {
+          if (counts[assignments[i]] <= 1) continue;
           if (pointSqDists[i] > maxSq) {
             maxSq = pointSqDists[i];
             farthestIdx = i;
           }
         }
+        if (farthestIdx === -1) {
+          break;
+        }
         const prevCluster = assignments[farthestIdx];
-        if (counts[prevCluster] > 1) {
-          counts[prevCluster]--;
-          for (let d = 0; d < dims; d++) {
-            nextCentroids[prevCluster][d] -= data[farthestIdx][d];
-          }
+        counts[prevCluster]--;
+        for (let d = 0; d < dims; d++) {
+          nextCentroids[prevCluster][d] -= data[farthestIdx][d];
         }
         assignments[farthestIdx] = c;
         counts[c] = 1;

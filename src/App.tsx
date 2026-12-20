@@ -54,12 +54,16 @@ export function App() {
   const [workerError, setWorkerError] = useState<string | null>(null);
 
   const [sweepResult, setSweepResult] = useState<SweepResult | null>(null);
+  const [sweepSignature, setSweepSignature] = useState<string | null>(null);
   const [clusteringResult, setClusteringResult] = useState<ClusteringResult | null>(null);
+  const [clusterSignature, setClusterSignature] = useState<string | null>(null);
   const [clusterNames, setClusterNames] = useState<Record<number, string>>({});
 
   const workerRef = useRef<Worker | null>(null);
   const activeRequestIdRef = useRef<string | null>(null);
   const pendingPostActionRef = useRef<((res: WorkerResponse) => void) | null>(null);
+  const progressPrefixRef = useRef<string>(t.sidebar.runningProgress);
+  progressPrefixRef.current = t.sidebar.runningProgress;
 
   useEffect(() => {
     const worker = new Worker(new URL('./workers/clustering.worker.ts', import.meta.url), {
@@ -71,7 +75,7 @@ export function App() {
       if (msg.id !== activeRequestIdRef.current) return;
 
       if (msg.type === 'progress') {
-        setProgressText(`${t.sidebar.runningProgress} ${msg.currentK}...`);
+        setProgressText(`${progressPrefixRef.current} ${msg.currentK}...`);
         return;
       }
 
@@ -98,7 +102,7 @@ export function App() {
       worker.terminate();
       workerRef.current = null;
     };
-  }, [t.sidebar.runningProgress]);
+  }, []);
 
   const applyCsvText = useCallback(
     (
@@ -120,7 +124,9 @@ export function App() {
         setWorkerError(null);
         setSelectedFeatures(selectDefaultClusteringFeatures(parsed.columns));
         setSweepResult(null);
+        setSweepSignature(null);
         setClusteringResult(null);
+        setClusterSignature(null);
         setClusterNames({});
         setActiveTab('data');
       } catch (err) {
@@ -143,7 +149,7 @@ export function App() {
     setLoadingBenchmark(true);
     setParseError(null);
     try {
-      const resp = await fetch('/datasets/student-scores.csv');
+      const resp = await fetch(`${import.meta.env.BASE_URL}datasets/student-scores.csv`);
       if (!resp.ok) {
         throw new Error(`HTTP ${resp.status} while loading student-scores.csv`);
       }
@@ -195,9 +201,42 @@ export function App() {
     workerRef.current.postMessage(req);
   };
 
+  const buildClusterSig = (cfg: KMeansConfig, features: string[]) =>
+    JSON.stringify({
+      file: dataset?.fileName ?? '',
+      delim: delimiterChoice,
+      features: [...features].sort(),
+      k: cfg.k,
+      init: cfg.initMethod,
+      std: cfg.standardize,
+      nInit: cfg.nInit,
+      maxIter: cfg.maxIterations,
+      seed: cfg.seed,
+      missing: cfg.missingStrategy,
+    });
+
+  const buildSweepSig = (cfg: KMeansConfig, features: string[]) =>
+    JSON.stringify({
+      file: dataset?.fileName ?? '',
+      delim: delimiterChoice,
+      features: [...features].sort(),
+      kMin: cfg.kMin,
+      kMax: cfg.kMax,
+      init: cfg.initMethod,
+      std: cfg.standardize,
+      nInit: cfg.nInit,
+      maxIter: cfg.maxIterations,
+      seed: cfg.seed,
+      missing: cfg.missingStrategy,
+    });
+
+  const currentClusterSig = buildClusterSig(config, selectedFeatures);
+  const currentSweepSig = buildSweepSig(config, selectedFeatures);
+
   const runClusteringForK = (targetK: number, nextTab: ActiveTab = 'results') => {
     if (!dataset || selectedFeatures.length < 2) return;
     const effectiveConfig: KMeansConfig = { ...config, k: targetK, kMode: 'fixed' };
+    const snapSig = buildClusterSig(effectiveConfig, selectedFeatures);
     setConfig((prev) => ({ ...prev, k: targetK }));
 
     const reqId = `cluster-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -212,6 +251,7 @@ export function App() {
       (res) => {
         if (res.type === 'clustering-done') {
           setClusteringResult(res.result);
+          setClusterSignature(snapSig);
           setClusterNames({});
           setActiveTab(nextTab);
           setMobileSidebarOpen(false);
@@ -222,6 +262,7 @@ export function App() {
 
   const runOptimalKSweep = () => {
     if (!dataset || selectedFeatures.length < 2) return;
+    const snapSig = buildSweepSig(config, selectedFeatures);
     const reqId = `sweep-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     dispatchWorker(
       {
@@ -234,6 +275,7 @@ export function App() {
       (res) => {
         if (res.type === 'sweep-done') {
           setSweepResult(res.sweep);
+          setSweepSignature(snapSig);
           setActiveTab('optimalK');
           setMobileSidebarOpen(false);
         }
@@ -321,6 +363,7 @@ export function App() {
             <OptimalKStage
               t={t}
               sweep={sweepResult}
+              isStale={Boolean(sweepResult && sweepSignature !== currentSweepSig)}
               activeK={config.k}
               hasResult={Boolean(clusteringResult)}
               hasDataset={Boolean(dataset)}
@@ -337,6 +380,7 @@ export function App() {
               t={t}
               dataset={dataset}
               result={clusteringResult}
+              isStale={Boolean(clusteringResult && clusterSignature !== currentClusterSig)}
               clusterNames={clusterNames}
               onRenameCluster={(clusterId, newName) =>
                 setClusterNames((prev) => ({ ...prev, [clusterId]: newName }))

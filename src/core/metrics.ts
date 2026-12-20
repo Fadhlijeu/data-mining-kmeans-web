@@ -2,7 +2,7 @@ import { createSeededRng, squaredEuclideanDistance } from './kmeans';
 
 export interface SilhouetteOutput {
   meanScore: number;
-  sampleScores: number[]; // Length = N (approximated for non-sampled points if N > maxExactSamples)
+  sampleScores: Array<number | null>; // Length = N (null for non-sampled points when N > maxExactSamples)
   clusterScores: number[]; // Length = K
   sampled: boolean;
   evaluatedCount: number;
@@ -98,16 +98,12 @@ export function computeSilhouetteScores(
     clusterTotals[ownCluster] += evalScores[idxA];
   }
 
-  const sampleScores = new Array<number>(n).fill(0);
+  const sampleScores = new Array<number | null>(n).fill(null);
   if (!sampled) {
     for (let i = 0; i < n; i++) {
       sampleScores[i] = evalScores[i];
     }
   } else {
-    const clusterMean = clusterTotals.map((t, c) => (clusterCounts[c] > 0 ? t / clusterCounts[c] : 0));
-    for (let i = 0; i < n; i++) {
-      sampleScores[i] = clusterMean[assignments[i]];
-    }
     for (let idx = 0; idx < m; idx++) {
       sampleScores[evalIndices[idx]] = evalScores[idx];
     }

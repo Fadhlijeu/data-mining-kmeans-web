@@ -32,8 +32,8 @@ Combines ClustVis-style sidebar configuration + multi-stage workspace, Orange Da
 
 - **Confirmed Capabilities:**
   1. CSV upload, parsing, type inference (numeric vs categorical/ID), missing-value/duplicate diagnostics, and interactive data preview.
-  2. Numeric attribute selector (defaulting to the 7 academic score columns when present: `math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
-  3. K-Means configuration: `K` (`2..12`), initialization (`K-Means++` or `Random`), optional Z-score standardization (`StandardScaler`), `maxIterations`, `nInit` (best inertia across restarts), and deterministic random seed for reproducibility.
+  2. Numeric attribute selector (only valid `numeric` columns; `identifier` columns such as `id` are excluded from distance calculations and kept as metadata; defaults to the 7 academic score columns when present: `math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
+  3. K-Means configuration: `K` (`2..10`), initialization (`K-Means++` or `Random`), optional Z-score standardization (`StandardScaler`), `maxIterations`, `nInit` (best inertia across restarts), and deterministic random seed for reproducibility.
   4. Elbow Method (WCSS / Inertia curve across `K = 2..10` with automatic knee suggestion) + Multi-K Silhouette Score comparison.
   5. Real K-Means clustering executed in a Web Worker (non-blocking UI), reporting iteration count, convergence status, inertia (WCSS), Silhouette Score, and Davies-Bouldin Index.
   6. Results & interpretation: cluster size distribution, centroid matrix (both standardized and original score scale), 2D scatter plot (2D PCA or user-chosen X/Y subject axes) with cluster coloring & centroid markers, per-cluster subject mean profile comparison, searchable/filterable cluster member table, and CSV/JSON export.
@@ -43,7 +43,7 @@ Combines ClustVis-style sidebar configuration + multi-stage workspace, Orange Da
 
 ## Evidence on Hand
 
-- `public/datasets/student-scores.csv` (copied from `D:\Kuliah\3KA31\IT011234 - Konsep Data Mining\student-scores.csv`): 2,000 student rows, 17 columns, 0 missing values, 7 academic score attributes (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
+- `public/datasets/student-scores.csv` (copied from `D:\Kuliah\3KA31\IT011234 - Konsep Data Mining\student-scores.csv`, originally sourced from [Sling Academy — Student Scores Sample Data](https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/)): 2,000 **synthetic/fictional** student rows, 17 columns, 0 missing values, 7 academic score attributes (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`). Used for algorithm demonstration and profiling validation rather than empirical claims about real student populations.
 
 ## Product Principles
 

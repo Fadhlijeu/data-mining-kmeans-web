@@ -7,6 +7,7 @@ import { runKMeans } from './kmeans';
 import { computeDaviesBouldinIndex, computeSilhouetteScores, detectElbowKneeK } from './metrics';
 import { computePca } from './pca';
 import { executeClusteringPipeline, executeKSweepPipeline } from './pipeline';
+import { prepareFeatureMatrix } from './preprocessing';
 
 describe('CSV Parser & Profiler', () => {
   it('parses semicolon-delimited CSV with quoted values and missing cells', () => {
@@ -98,6 +99,59 @@ describe('K-Means++, Silhouette, DBI & PCA Math', () => {
     ];
     expect(detectElbowKneeK(curve)).toBe(4);
   });
+
+  it('handles identical points and empty-cluster re-seeding cleanly without centroid drift', () => {
+    const data = [
+      [50, 50], [50, 50], [50, 50], [50, 50], [50, 50],
+      [90, 90], [90, 90], [90, 90],
+    ];
+    const km = runKMeans(data, {
+      k: 4,
+      initMethod: 'random',
+      nInit: 3,
+      maxIterations: 50,
+      seed: 7,
+    });
+
+    expect(km.assignments.length).toBe(data.length);
+    const counts = [0, 0, 0, 0];
+    for (const a of km.assignments) counts[a]++;
+    expect(counts.every((c) => c >= 1)).toBe(true);
+
+    // Every centroid must match the exact arithmetic mean of its assigned points
+    for (let c = 0; c < 4; c++) {
+      const members = data.filter((_, idx) => km.assignments[idx] === c);
+      const meanX = members.reduce((s, p) => s + p[0], 0) / members.length;
+      const meanY = members.reduce((s, p) => s + p[1], 0) / members.length;
+      expect(km.centroids[c][0]).toBeCloseTo(meanX, 8);
+      expect(km.centroids[c][1]).toBeCloseTo(meanY, 8);
+    }
+  });
+
+  it('marks non-sampled silhouette scores as null rather than fabricating per-row estimates', () => {
+    const data = [
+      [10, 10], [11, 9], [9, 11], [10.5, 10.2],
+      [50, 50], [51, 49], [49, 51], [50.2, 49.8],
+      [90, 15], [91, 14], [89, 16], [90.4, 15.1],
+    ];
+    const assignments = [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2];
+    const sil = computeSilhouetteScores(data, assignments, 3, 42, 6);
+    expect(sil.sampled).toBe(true);
+    expect(sil.evaluatedCount).toBe(6);
+    expect(sil.sampleScores.filter((v) => v !== null).length).toBe(6);
+    expect(sil.sampleScores.filter((v) => v === null).length).toBe(6);
+  });
+
+  it('rejects identifier columns in prepareFeatureMatrix', () => {
+    const raw = [
+      'id,math_score,english_score',
+      '1,80,75',
+      '2,90,88',
+      '3,70,72',
+    ].join('\n');
+    const ds = parseAndProfileCsv(raw, 'id-check.csv');
+    expect(() => prepareFeatureMatrix(ds, ['id', 'math_score'], true)).toThrow();
+  });
 });
 
 describe('End-to-End Pipeline on student-scores.csv (2,000 rows x 7 attributes)', () => {
@@ -149,6 +203,7 @@ describe('End-to-End Pipeline on student-scores.csv (2,000 rows x 7 attributes)'
     const clusteredCsv = buildClusteredDatasetCsv(ds, result, customNames);
     expect(clusteredCsv.split('\r\n').length).toBe(2001);
     expect(clusteredCsv).toContain('STEM High');
+    expect(clusteredCsv).toContain(',exact');
 
     const centroidsCsv = buildCentroidsCsv(result, customNames);
     expect(centroidsCsv.split('\r\n').length).toBe(5);

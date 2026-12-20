@@ -53,7 +53,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
   const [showAdvanced, setShowAdvanced] = useState(false);
 
   const numericColumns =
-    dataset?.columns.filter((c) => c.kind === 'numeric' || c.kind === 'identifier') ?? [];
+    dataset?.columns.filter((c) => c.kind === 'numeric') ?? [];
   const scoreColumns = numericColumns.filter((c) => c.isScoreColumn);
   const otherNumericColumns = numericColumns.filter((c) => !c.isScoreColumn);
 
@@ -322,14 +322,19 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
             </div>
           )}
 
-          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+          <label className="flex items-start gap-2 text-xs text-[#374151] cursor-pointer">
             <input
               type="checkbox"
               checked={config.standardize}
               onChange={(e) => onConfigChange({ standardize: e.target.checked })}
-              className="rounded border-[#D1D5DB] text-[#2563EB]"
+              className="mt-0.5 rounded border-[#D1D5DB] text-[#2563EB]"
             />
-            <span>{t.sidebar.standardizeLabel}</span>
+            <span>
+              <span className="block">{t.sidebar.standardizeLabel}</span>
+              <span className="block text-[11px] text-[#6B7280] mt-0.5 leading-snug">
+                {t.sidebar.standardizeHint}
+              </span>
+            </span>
           </label>
 
           {/* Advanced collapsed cleanly for beginners */}

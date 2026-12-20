@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDownUp, Download, FileJson, FileSpreadsheet, Search } from 'lucide-react';
 import { formatFeatureLabel, formatInt, getClusterColor } from '../constants/palette';
+import { parseNumericValue } from '../core/csvParser';
 import {
   buildCentroidsCsv,
   buildClusteredDatasetCsv,
@@ -42,14 +43,27 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
     return dataset.headers.filter((h) => !result.features.includes(h)).slice(0, 3);
   }, [dataset.headers, result.features]);
 
+  const scoreFeaturesForAvg = useMemo(() => {
+    const scoreCols = result.features.filter((feat) =>
+      dataset.columns.find((c) => c.name === feat)?.isScoreColumn
+    );
+    return scoreCols.length > 0 ? scoreCols : result.features;
+  }, [dataset.columns, result.features]);
+
+  const hasPureScoreAvg = useMemo(
+    () =>
+      result.features.some((feat) => dataset.columns.find((c) => c.name === feat)?.isScoreColumn),
+    [dataset.columns, result.features]
+  );
+
   const enrichedRows = useMemo(() => {
     return result.rowIndices.map((origIdx, i) => {
       const row = dataset.rows[origIdx];
       let sum = 0;
       let cnt = 0;
-      for (const feat of result.features) {
-        const val = Number(row[feat]);
-        if (Number.isFinite(val)) {
+      for (const feat of scoreFeaturesForAvg) {
+        const val = parseNumericValue(row[feat]);
+        if (val !== null) {
           sum += val;
           cnt++;
         }
@@ -58,12 +72,12 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
         origIdx,
         row,
         clusterId: result.assignments[i],
-        avgScore: cnt > 0 ? sum / cnt : 0,
+        avgScore: cnt > 0 ? sum / cnt : null,
         distance: result.distancesToCentroid[i],
         silhouette: result.sampleSilhouettes[i],
       };
     });
-  }, [dataset.rows, result]);
+  }, [dataset.rows, result, scoreFeaturesForAvg]);
 
   const filteredAndSorted = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -77,9 +91,10 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
       let diff = 0;
       if (sortField === 'row') diff = a.origIdx - b.origIdx;
       else if (sortField === 'cluster') diff = a.clusterId - b.clusterId;
-      else if (sortField === 'avg') diff = a.avgScore - b.avgScore;
+      else if (sortField === 'avg') diff = (a.avgScore ?? -Infinity) - (b.avgScore ?? -Infinity);
       else if (sortField === 'distance') diff = a.distance - b.distance;
-      else if (sortField === 'silhouette') diff = a.silhouette - b.silhouette;
+      else if (sortField === 'silhouette')
+        diff = (a.silhouette ?? -Infinity) - (b.silhouette ?? -Infinity);
       return sortAsc ? diff : -diff;
     });
   }, [enrichedRows, clusterFilter, searchQuery, dataset.headers, sortField, sortAsc]);
@@ -125,6 +140,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
           <h2 className="text-base font-semibold text-[#111827]">{t.membersStage.title}</h2>
           <p className="text-xs text-[#6B7280] font-mono-num mt-0.5">
             {formatInt(result.rowIndices.length)} {t.rowsShort} · K = {result.config.k}
+            {result.silhouetteSampled ? ` · ${t.membersStage.sampledNotice}` : ''}
           </p>
         </div>
 
@@ -266,7 +282,9 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                     onClick={() => toggleSort('avg')}
                     className="inline-flex items-center gap-1 hover:text-[#111827]"
                   >
-                    <span>{t.membersStage.colAvg}</span>
+                    <span>
+                      {hasPureScoreAvg ? t.membersStage.colAvg : t.membersStage.colFeatureMean}
+                    </span>
                     <ArrowDownUp className="w-3 h-3" />
                   </button>
                 </th>
@@ -326,7 +344,7 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                       </td>
                     ))}
                     <td className="py-2 px-3 text-right font-mono-num font-semibold text-[#111827]">
-                      {item.avgScore.toFixed(1)}
+                      {item.avgScore !== null ? item.avgScore.toFixed(1) : '—'}
                     </td>
                     {showTechCols && (
                       <>
@@ -334,7 +352,9 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                           {item.distance.toFixed(2)}
                         </td>
                         <td className="py-2 px-3 text-right font-mono-num text-[#6B7280]">
-                          {item.silhouette.toFixed(3)}
+                          {item.silhouette !== null
+                            ? item.silhouette.toFixed(3)
+                            : t.membersStage.notSampledLabel}
                         </td>
                       </>
                     )}

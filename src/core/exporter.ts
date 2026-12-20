@@ -20,11 +20,12 @@ export function buildClusteredDatasetCsv(
     'cluster_label',
     'distance_to_centroid',
     'silhouette_score',
+    'silhouette_status',
   ];
 
   const rowAssignmentMap = new Map<
     number,
-    { clusterId: number; label: string; dist: number; sil: number }
+    { clusterId: number; label: string; dist: number; sil: number | null }
   >();
 
   for (let i = 0; i < result.rowIndices.length; i++) {
@@ -49,10 +50,11 @@ export function buildClusteredDatasetCsv(
         escapeCsvField(assigned.clusterId),
         escapeCsvField(assigned.label),
         escapeCsvField(assigned.dist.toFixed(6)),
-        escapeCsvField(assigned.sil.toFixed(6))
+        escapeCsvField(assigned.sil !== null ? assigned.sil.toFixed(6) : ''),
+        escapeCsvField(assigned.sil !== null ? 'exact' : 'not_sampled')
       );
     } else {
-      baseValues.push('', 'EXCLUDED_MISSING', '', '');
+      baseValues.push('', 'EXCLUDED_MISSING', '', '', 'excluded');
     }
     lines.push(baseValues.join(','));
   }
@@ -109,6 +111,8 @@ export function buildJsonReport(
       k: result.config.k,
       inertiaWCSS: Number(result.inertia.toFixed(4)),
       silhouetteScore: Number(result.silhouetteScore.toFixed(4)),
+      silhouetteSampled: result.silhouetteSampled,
+      silhouetteEvaluatedCount: result.silhouetteEvaluatedCount,
       daviesBouldinIndex: Number(result.dbi.toFixed(4)),
       iterations: result.iterations,
       converged: result.converged,

@@ -24,7 +24,7 @@ export function executeClusteringPipeline(
     config.missingStrategy
   );
 
-  const safeK = Math.max(2, Math.min(config.k, matrix.scaledValues.length - 1));
+  const safeK = Math.max(2, Math.min(config.k, 10, matrix.scaledValues.length - 1));
   const effectiveConfig: KMeansConfig = { ...config, k: safeK };
 
   const km = runKMeans(matrix.scaledValues, {
@@ -75,6 +75,7 @@ export function executeClusteringPipeline(
     inertia: km.inertia,
     silhouetteScore: silhouette.meanScore,
     silhouetteSampled: silhouette.sampled,
+    silhouetteEvaluatedCount: silhouette.evaluatedCount,
     dbi,
     iterations: km.iterations,
     converged: km.converged,
@@ -98,7 +99,7 @@ export function executeKSweepPipeline(
     config.missingStrategy
   );
 
-  const maxAllowed = Math.min(12, matrix.scaledValues.length - 1);
+  const maxAllowed = Math.min(10, matrix.scaledValues.length - 1);
   const minK = Math.max(2, Math.min(config.kMin, maxAllowed));
   const maxK = Math.max(minK, Math.min(config.kMax, maxAllowed));
 

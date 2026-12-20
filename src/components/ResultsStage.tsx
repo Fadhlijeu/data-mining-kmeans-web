@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronRight, Pencil, Play } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronRight, Pencil, Play, RefreshCw } from 'lucide-react';
 import { formatInt, formatNumber, getClusterColor } from '../constants/palette';
 import type { TranslationStrings } from '../i18n/translations';
 import type { ClusteringResult, ParsedDataset } from '../types/clustering';
@@ -14,6 +14,7 @@ interface ResultsStageProps {
   t: TranslationStrings;
   dataset: ParsedDataset | null;
   result: ClusteringResult | null;
+  isStale: boolean;
   clusterNames: Record<number, string>;
   onRenameCluster: (clusterId: number, newName: string) => void;
   onRunKMeans: () => void;
@@ -26,6 +27,7 @@ export const ResultsStage: React.FC<ResultsStageProps> = ({
   t,
   dataset,
   result,
+  isStale,
   clusterNames,
   onRenameCluster,
   onRunKMeans,
@@ -69,6 +71,24 @@ export const ResultsStage: React.FC<ResultsStageProps> = ({
 
   return (
     <div className="p-5 lg:p-7 max-w-7xl mx-auto space-y-5">
+      {isStale && (
+        <div className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#92400E]">
+          <span className="inline-flex items-center gap-2 font-medium">
+            <AlertTriangle className="w-4 h-4 text-[#D97706] shrink-0" />
+            <span>{t.resultsStage.staleBanner}</span>
+          </span>
+          <button
+            type="button"
+            disabled={!hasMinFeatures}
+            onClick={onRunKMeans}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#D97706] text-white font-semibold hover:bg-[#B45309] disabled:opacity-40"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{t.resultsStage.rerunBtn}</span>
+          </button>
+        </div>
+      )}
+
       {/* Top Calm Cluster Pills + Optional Technical Metrics Drawer */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">

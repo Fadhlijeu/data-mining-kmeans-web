@@ -20,8 +20,8 @@ Web-based K-Means Clustering analysis platform supporting educational Data Minin
 ### Must Have (MVP)
 - [x] CSV/TSV drag-and-drop upload, delimiter auto-detection, and one-click loading of `student-scores.csv` (2,000 rows × 17 cols).
 - [x] Column validation & statistical profiling (type inference, missing counts, duplicates, Min/Max/Mean/Std/Median/Q1/Q3, IQR 1.5x outliers) + raw data preview.
-- [x] Interactive numeric feature selector with one-click academic score preset (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
-- [x] Orange-style K-Means configuration: Fixed `K` vs Range Sweep (`K_min..K_max`), `K-Means++` vs `Random`, Z-score standardization, missing-value handling (`drop` / `mean`), `n_init`, `maxIterations`, deterministic `seed`.
+- [x] Interactive numeric feature selector (`identifier` columns excluded from clustering coordinates) with one-click academic score preset (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
+- [x] Orange-style K-Means configuration (`K = 2..10`): Fixed `K` vs Range Sweep (`K_min..K_max`), `K-Means++` vs `Random`, Z-score standardization, missing-value handling (`drop` / `mean`), `n_init`, `maxIterations`, deterministic `seed`, plus stale-configuration detection.
 - [x] Real Elbow Method (WCSS curve + knee detector) & Multi-K Silhouette Score + Davies-Bouldin Index comparison.
 - [x] Non-blocking Web Worker clustering execution + 2D/3D Jacobi PCA projection.
 - [x] Results workspace: unified evaluation strip, cluster proportion ribbon with inline renaming, HiDPI Canvas scatter plot (PCA or custom X/Y axes, convex hulls, centroids, PNG export), Dataiku deviation heatmap, grouped bar / radar profile charts, categorical metadata breakdowns.
