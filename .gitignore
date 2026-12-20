@@ -1,0 +1,21 @@
+# Secrets & local credentials (never commit)
+.env
+.env.*
+!.env.example
+cookies.json
+*.jks
+*.keystore
+keystore.properties
+local.properties
+*.pem
+*.key
+*recovery*codes*.txt
+.DS_Store
+Thumbs.db
+
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.vite/
