@@ -88,8 +88,8 @@ export const ScatterPlotCanvas: React.FC<ScatterPlotCanvasProps> = ({
   const width = canvasWidth;
   const height = isCompact ? Math.max(260, Math.round(width * 0.86)) : Math.round(width * 0.66);
   const pad = isCompact
-    ? { left: 42, right: 12, top: 12, bottom: 36 }
-    : { left: 50, right: 18, top: 16, bottom: 40 };
+    ? { left: 50, right: 12, top: 12, bottom: 36 }
+    : { left: 52, right: 18, top: 16, bottom: 40 };
   const plotW = Math.max(120, width - pad.left - pad.right);
   const plotH = Math.max(120, height - pad.top - pad.bottom);
 

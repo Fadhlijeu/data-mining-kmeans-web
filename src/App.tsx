@@ -61,6 +61,7 @@ export function App() {
   const [clusterNames, setClusterNames] = useState<Record<number, string>>({});
 
   const workerRef = useRef<Worker | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
   const activeRequestIdRef = useRef<string | null>(null);
   const pendingPostActionRef = useRef<((res: WorkerResponse) => void) | null>(null);
   const isComputingRef = useRef(false);
@@ -107,6 +108,10 @@ export function App() {
     workerRef.current = worker;
     return worker;
   }, []);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     spawnWorker();
@@ -363,7 +368,7 @@ export function App() {
           </div>
         </div>
 
-        <main className="flex-1 overflow-y-auto">
+        <main ref={mainRef} className="flex-1 overflow-y-auto">
           {workerError && (
             <div className="mx-5 mt-5 p-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
               {workerError}

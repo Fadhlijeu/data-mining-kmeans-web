@@ -349,12 +349,12 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                   result.features.map((feat) => (
                     <th
                       key={feat}
-                      className="py-2.5 px-3 font-medium text-right whitespace-nowrap"
+                      className="py-2.5 px-2 font-medium text-right whitespace-nowrap"
                     >
                       {formatFeatureLabel(feat)}
                     </th>
                   ))}
-                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap border-l border-[#E5E7EB]">
+                <th className="py-2.5 px-2.5 font-medium text-right whitespace-nowrap border-l border-[#E5E7EB]">
                   <button
                     type="button"
                     onClick={() => toggleSort('avg')}
@@ -425,12 +425,12 @@ export const MembersExportStage: React.FC<MembersExportStageProps> = ({
                       result.features.map((feat) => (
                         <td
                           key={feat}
-                          className="py-2 px-3 text-right font-mono-num text-[#111827]"
+                          className="py-2 px-2 text-right font-mono-num text-[#111827]"
                         >
                           {item.row[feat]}
                         </td>
                       ))}
-                    <td className="py-2 px-3 text-right font-mono-num font-semibold text-[#111827] border-l border-[#F3F4F6]">
+                    <td className="py-2 px-2.5 text-right font-mono-num font-semibold text-[#111827] border-l border-[#F3F4F6]">
                       {item.avgScore !== null ? item.avgScore.toFixed(1) : '—'}
                     </td>
                     {showTechCols && (
