@@ -18,8 +18,8 @@
 | :--- | :--- |
 | **Project** | data-mining-kmeans-web |
 | **Type** | web |
-| **Stack** | React 19, TypeScript, Vite, Tailwind CSS, Web Workers |
-| **Repository** | GitHub (private) |
+| **Stack** | React 19, TypeScript, Vite, Tailwind CSS v4, Web Workers, Vitest |
+| **Repository** | GitHub (private) — `https://github.com/Fadhlijeu/data-mining-kmeans-web` |
 
 ---
 
@@ -29,11 +29,13 @@
 - **No Unverified Claims**: Run the repository's actual build, typecheck, and test commands after the final edit; report only observed results.
 - **No Silent Architecture Drift**: Document non-obvious, hard-to-reverse technical decisions as ADRs in `docs/adr/`.
 - **Non-Interactive Shell**: Always use non-interactive CLI flags and quote paths with spaces.
+- **Real Computation Only**: Never simulate or hardcode clustering outputs; all K-Means++, Elbow WCSS, Silhouette, DBI, and PCA metrics run on actual CSV rows.
 
 ---
 
 ## Verification Commands
 
-- **Build / Typecheck**: `<!-- Add project build/typecheck command -->`
-- **Tests**: `<!-- Add project test command -->`
-- **Lint / Format**: `<!-- Add project lint command -->`
+- **Build / Typecheck**: `npm run build` (`tsc -b && vite build`)
+- **Tests**: `npm test` (`vitest run`)
+- **Dev Server**: `npm run dev`
+- **Production Preview**: `npm run preview`

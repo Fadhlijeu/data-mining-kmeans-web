@@ -19,3 +19,6 @@ build/
 coverage/
 *.log
 .vite/
+*.tsbuildinfo
+.impeccable/hook.cache.json
+.impeccable/config.local.json

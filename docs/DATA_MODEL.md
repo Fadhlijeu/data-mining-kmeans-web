@@ -1,25 +1,16 @@
-# Data Model & Schema — data-mining-kmeans-web
+# Data Model & Contracts — data-mining-kmeans-web
 
-## 1. Persistence Strategy
+## 1. In-Memory Analytical State
 
-- **Engine**: Local-first relational store (SQLite WAL / Room / PostgreSQL) or typed JSON/state store.
-- **Integrity**: Wrap multi-step mutations in atomic transactions; enforce foreign keys and schema constraints.
+Because all CSV parsing and clustering execute client-side without external backend storage, state contracts are strongly typed in [`src/types/clustering.ts`](../../src/types/clustering.ts):
 
-## 2. Core Entities
+- **`ParsedDataset`**: Stores filename, delimiter (`',' | ';' | '\t'`), headers, raw string row records, duplicate count, missing count, and per-column `ColumnProfile` (`kind`, `isScoreColumn`, `min`, `max`, `mean`, `median`, `std`, `q1`, `q3`, `outlierCount`).
+- **`KMeansConfig`**: Stores `kMode` (`'fixed' | 'range'`), `k`, `kMin`, `kMax`, `initMethod` (`'kmeans++' | 'random'`), `standardize`, `nInit`, `maxIterations`, `seed`, `missingStrategy` (`'drop' | 'mean'`).
+- **`SweepResult`**: Stores `KSweepPoint[]` (`k`, `inertia`, `silhouette`, `dbi`, `iterations`, `converged`), `elbowK`, `bestSilhouetteK`.
+- **`ClusteringResult`**: Stores `assignments`, `distancesToCentroid`, `sampleSilhouettes`, `centroidsOriginal`, `centroidsScaled`, `inertia`, `silhouetteScore`, `dbi`, `pca` (`PcaResult`), and `profiles` (`ClusterProfile[]`).
 
-```sql
-CREATE TABLE IF NOT EXISTS items (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    status TEXT NOT NULL DEFAULT 'ACTIVE',
-    metadata_json TEXT NOT NULL DEFAULT '{}',
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
-);
+## 2. Export Formats
 
-CREATE INDEX IF NOT EXISTS idx_items_status ON items(status);
-```
-
-## 3. Contracts / DTOs
-
-Define validated boundary schemas (TypeScript Zod, Pydantic, Kotlin `@Serializable`, or Rust `serde`) at every external input/persistence seam.
+1. **Annotated Clustered CSV**: All original CSV columns + `cluster_id`, `cluster_label`, `distance_to_centroid`, `silhouette_score`.
+2. **Centroids & Deviation CSV**: Per-cluster size, percentage, mean silhouette, feature means, and standardized Z-deviations.
+3. **JSON Research Summary**: Full `AnalysisReportPayload` including dataset metadata, K-Means configuration, quality metrics, PCA explained variance ratios, cluster centroids, and sweep curves.

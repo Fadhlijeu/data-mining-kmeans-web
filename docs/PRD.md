@@ -1,36 +1,38 @@
 # Product Requirements Document (PRD) — data-mining-kmeans-web
 
-- **Status**: Draft
-- **Created**: 2026-12-20
-- **Stack**: React 19, TypeScript, Vite, Tailwind CSS, Web Workers
+- **Status**: Implemented (v0.1.0)
+- **Updated**: 2026-12-20
+- **Stack**: React 19, TypeScript, Vite, Tailwind CSS v4, Web Workers, Vitest
 
 ---
 
 ## 1. Problem & Vision
 
-Web-based K-Means Clustering analysis platform for educational data mining research (student academic performance profiling)
+Web-based K-Means Clustering analysis platform supporting educational Data Mining research on student academic performance profiling (`student-scores.csv` / SC dataset: 2,000 students, 7 subject score attributes). Replaces static/manual notebook workflows during live lecturer demonstrations with a transparent, reproducible, zero-backend browser workbench.
 
 ## 2. Target Users & Core Jobs
 
-- **Primary User**: `<!-- Who uses this and why -->`
-- **Core Outcome**: `<!-- Measurable result when done -->`
+- **Primary Users**: Educational Data Mining students/researchers and academic evaluators (lecturers).
+- **Core Outcome**: Upload/validate CSV data, select numeric attributes, determine optimal `K` via real Elbow WCSS + Silhouette sweep, execute real K-Means++ clustering, interpret Dataiku-style cluster profiles & centroids, and export annotated results.
 
 ## 3. Scope (MoSCoW)
 
 ### Must Have (MVP)
-- [ ] `<!-- Core capability 1 -->`
-
-### Should Have
-- [ ] `<!-- Important secondary capability -->`
-
-### Could Have
-- [ ] `<!-- Nice-to-have improvement -->`
+- [x] CSV/TSV drag-and-drop upload, delimiter auto-detection, and one-click loading of `student-scores.csv` (2,000 rows × 17 cols).
+- [x] Column validation & statistical profiling (type inference, missing counts, duplicates, Min/Max/Mean/Std/Median/Q1/Q3, IQR 1.5x outliers) + raw data preview.
+- [x] Interactive numeric feature selector with one-click academic score preset (`math_score`, `history_score`, `physics_score`, `chemistry_score`, `biology_score`, `english_score`, `geography_score`).
+- [x] Orange-style K-Means configuration: Fixed `K` vs Range Sweep (`K_min..K_max`), `K-Means++` vs `Random`, Z-score standardization, missing-value handling (`drop` / `mean`), `n_init`, `maxIterations`, deterministic `seed`.
+- [x] Real Elbow Method (WCSS curve + knee detector) & Multi-K Silhouette Score + Davies-Bouldin Index comparison.
+- [x] Non-blocking Web Worker clustering execution + 2D/3D Jacobi PCA projection.
+- [x] Results workspace: unified evaluation strip, cluster proportion ribbon with inline renaming, HiDPI Canvas scatter plot (PCA or custom X/Y axes, convex hulls, centroids, PNG export), Dataiku deviation heatmap, grouped bar / radar profile charts, categorical metadata breakdowns.
+- [x] Searchable/sortable/filterable cluster member table and CSV/JSON exports.
+- [x] Bilingual UI (`ID` / `EN` toggle).
 
 ### Non-Goals (Out of Scope)
-- `<!-- Explicitly excluded to prevent scope creep -->`
+- Backend database persistence or user accounts.
+- Non-centroid clustering algorithms (DBSCAN / Agglomerative) in v0.1.0.
 
 ## 4. Non-Functional Requirements & Acceptance Criteria
 
-- **Performance**: `<!-- Target latency / startup / frame budget -->`
-- **Security**: `<!-- Auth, input validation, secret isolation -->`
-- **Reliability**: `<!-- Offline behavior, error recovery, data durability -->`
+- **Performance**: 2,000-row × 7-feature full K-Means++ + exact Silhouette + PCA completes under 500ms; multi-K sweep (`K=2..10`) runs off main thread in ~1.1s.
+- **Reliability**: 100% client-side execution with self-hosted `@fontsource` fonts and bundled benchmark CSV for offline classroom demo reliability.
