@@ -321,7 +321,7 @@ export function App() {
   };
 
   return (
-    <div className="h-screen flex flex-col bg-transparent text-[#1F242D] overflow-hidden">
+    <div className="h-screen flex flex-col bg-[#F8FAFC] text-[#111827] overflow-hidden">
       <HeaderBar
         t={t}
         lang={lang}
@@ -347,7 +347,7 @@ export function App() {
               onClick={() => setMobileSidebarOpen(false)}
             />
           )}
-          <div className="relative z-10 h-full w-[298px] max-w-[85vw]">
+          <div className="relative z-10 h-full w-[288px] max-w-[85vw]">
             <SidebarConfig
               t={t}
               dataset={dataset}

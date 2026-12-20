@@ -34,38 +34,38 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   ];
 
   return (
-    <header className="skeuo-header shrink-0 relative z-20">
-      <div className="px-4 lg:px-6 h-15 flex items-center justify-between gap-4">
-        {/* Left: Tactile Lab Emblem & Brand */}
-        <div className="flex items-center gap-3 min-w-0">
+    <header className="bg-white border-b border-[#E2E8F0] shrink-0">
+      <div className="px-4 lg:px-6 h-14 flex items-center justify-between gap-4">
+        {/* Left: Clean ClustVis Brand */}
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onToggleMobileSidebar}
-            className="lg:hidden skeuo-btn inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#464036]"
+            className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-md border border-[#CBD5E1] bg-white text-[#475569] hover:bg-[#F8FAFC]"
             aria-label="Toggle sidebar"
           >
             <PanelLeft className="w-4 h-4" />
           </button>
 
           <div
-            className="w-9 h-9 rounded-xl skeuo-btn-primary flex items-center justify-center shrink-0 pointer-events-none"
+            className="w-8 h-8 rounded-md bg-[#2563EB] text-white flex items-center justify-center shrink-0 pointer-events-none"
             aria-hidden="true"
           >
             <Layers className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-sm font-bold text-[#1F242D] truncate leading-tight tracking-tight">
+            <h1 className="text-sm font-semibold text-[#111827] truncate leading-tight">
               {t.appTitle}
             </h1>
-            <p className="text-[11px] text-[#534D42] truncate leading-tight hidden sm:block">
+            <p className="text-[11px] text-[#64748B] truncate leading-tight hidden sm:block">
               {t.appSubtitle}
             </p>
           </div>
         </div>
 
-        {/* Center: Carved Hardware Segmented Workflow Track */}
+        {/* Center: Clean ClustVis Horizontal Tabs */}
         <nav
-          className="hidden md:flex items-center gap-1 skeuo-well rounded-xl p-1"
+          className="hidden md:flex items-center gap-1"
           role="tablist"
           aria-label="Analysis steps"
         >
@@ -73,18 +73,18 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             const isActive = activeTab === tab.id;
             return (
               <React.Fragment key={tab.id}>
-                {idx > 0 && <ChevronRight className="w-3 h-3 text-[#9C927E] shrink-0" />}
+                {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-[#CBD5E1] shrink-0" />}
                 <button
                   type="button"
                   role="tab"
                   aria-selected={isActive}
                   disabled={tab.disabled}
                   onClick={() => onTabChange(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
+                  className={`px-3 py-1.5 rounded-md text-xs whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
                     isActive
-                      ? 'skeuo-tab-active font-bold text-[#163C8C]'
-                      : 'text-[#464036] font-medium hover:text-[#1F242D]'
-                  } disabled:opacity-45 disabled:cursor-not-allowed`}
+                      ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold border border-[#BFDBFE]'
+                      : 'text-[#475569] font-medium hover:text-[#111827] hover:bg-[#F8FAFC] border border-transparent'
+                  } disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   {tab.label}
                 </button>
@@ -93,15 +93,15 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           })}
         </nav>
 
-        {/* Right: Tactile Rocker Switch (ID / EN) */}
-        <div className="inline-flex rounded-xl skeuo-well p-1 shrink-0 gap-0.5">
+        {/* Right: Flat Language Switch */}
+        <div className="inline-flex rounded-md border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 shrink-0">
           <button
             type="button"
             onClick={() => onToggleLang('id')}
-            className={`px-2.5 py-1 text-xs rounded-lg transition-all ${
+            className={`px-2.5 py-1 text-xs rounded transition-colors ${
               lang === 'id'
-                ? 'skeuo-tab-active font-bold text-[#1F242D]'
-                : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+                ? 'bg-white text-[#111827] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] font-medium hover:text-[#111827] border border-transparent'
             }`}
           >
             ID
@@ -109,10 +109,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           <button
             type="button"
             onClick={() => onToggleLang('en')}
-            className={`px-2.5 py-1 text-xs rounded-lg transition-all ${
+            className={`px-2.5 py-1 text-xs rounded transition-colors ${
               lang === 'en'
-                ? 'skeuo-tab-active font-bold text-[#1F242D]'
-                : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+                ? 'bg-white text-[#111827] font-semibold border border-[#E2E8F0]'
+                : 'text-[#64748B] font-medium hover:text-[#111827] border border-transparent'
             }`}
           >
             EN
@@ -122,7 +122,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
 
       {/* Mobile step bar */}
       <nav
-        className="md:hidden px-3 py-2 flex items-center gap-1.5 overflow-x-auto border-t border-[#D5CCBA] bg-[#EFE9DC]"
+        className="md:hidden px-3 py-1.5 flex items-center gap-1 overflow-x-auto border-t border-[#E2E8F0] bg-white"
         role="tablist"
       >
         {tabs.map((tab) => {
@@ -135,11 +135,11 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
               aria-selected={isActive}
               disabled={tab.disabled}
               onClick={() => onTabChange(tab.id)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] whitespace-nowrap transition-all ${
+              className={`px-2.5 py-1 rounded-md text-[11px] whitespace-nowrap transition-colors ${
                 isActive
-                  ? 'skeuo-tab-active font-bold text-[#163C8C]'
-                  : 'skeuo-pill font-medium'
-              } disabled:opacity-45`}
+                  ? 'bg-[#EFF6FF] text-[#1D4ED8] font-semibold border border-[#BFDBFE]'
+                  : 'text-[#475569] font-medium border border-transparent'
+              } disabled:opacity-40`}
             >
               {tab.label}
             </button>

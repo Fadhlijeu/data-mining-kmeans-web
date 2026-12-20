@@ -70,19 +70,19 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
     : t.noDatasetLoaded;
 
   return (
-    <aside className="w-full lg:w-[298px] shrink-0 bg-gradient-to-b from-[#F4EFE4] to-[#E8E1D2] border-r border-[#C8BFA9] flex flex-col h-full overflow-hidden shadow-[inset_-1px_0_0_rgba(255,255,255,0.55)]">
+    <aside className="w-full lg:w-[288px] shrink-0 bg-[#F3F4F6] border-r border-[#E2E8F0] flex flex-col h-full overflow-hidden">
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {/* 1. Dataset Source */}
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#534D42]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
               {t.sidebar.datasetLabel}
             </span>
             {dataset && (
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-xs font-semibold text-[#1B449E] hover:underline"
+                className="text-xs font-medium text-[#2563EB] hover:underline"
               >
                 {t.sidebar.uploadNew}
               </button>
@@ -102,25 +102,23 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
           />
 
           {dataset ? (
-            <div className="rounded-xl skeuo-card-soft px-3 py-2.5 flex items-center justify-between gap-2">
+            <div className="rounded-md bg-white border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-xs font-bold text-[#1F242D] truncate">
+                <div className="text-xs font-semibold text-[#111827] truncate">
                   {dataset.fileName}
                 </div>
-                <div className="text-[11px] text-[#534D42] font-mono-num">
+                <div className="text-[11px] text-[#64748B] font-mono-num">
                   {formatInt(dataset.rowCount)} {t.rowsShort} · {dataset.columnCount} {t.colsShort}
                 </div>
               </div>
-              <div className="w-7 h-7 rounded-lg skeuo-well-light flex items-center justify-center shrink-0">
-                <FileSpreadsheet className="w-4 h-4 text-[#0D7A67]" />
-              </div>
+              <FileSpreadsheet className="w-4 h-4 text-[#0D9488] shrink-0" />
             </div>
           ) : (
             <div className="space-y-2">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full skeuo-btn flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#3C372E]"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-dashed border-[#CBD5E1] bg-white text-xs font-medium text-[#334155] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>{t.sidebar.uploadNew}</span>
@@ -129,12 +127,12 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 type="button"
                 disabled={loadingBenchmark}
                 onClick={onLoadBenchmark}
-                className="w-full skeuo-btn flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-[#1F242D] disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-[#D1D5DB] bg-white text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC] disabled:opacity-50"
               >
                 {loadingBenchmark ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B449E]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#2563EB]" />
                 ) : (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D7A67]" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#0D9488]" />
                 )}
                 <span>
                   {loadingBenchmark ? t.sidebar.loadingBenchmark : t.sidebar.loadBenchmark}
@@ -146,12 +144,12 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
 
         {/* 2. Single Source of Truth for Feature Selection */}
         {dataset && (
-          <section className="space-y-2.5 pt-3.5 border-t border-[#CFC6B4] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+          <section className="space-y-2.5 pt-3.5 border-t border-[#E2E8F0]">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setFeaturesExpanded((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#534D42] hover:text-[#1F242D]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[#475569] hover:text-[#111827]"
               >
                 {featuresExpanded ? (
                   <ChevronDown className="w-3.5 h-3.5" />
@@ -159,7 +157,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                   <ChevronRight className="w-3.5 h-3.5" />
                 )}
                 <span>{t.sidebar.featuresTitle}</span>
-                <span className="font-mono-num text-[11px] font-bold px-1.5 py-0.5 rounded-md skeuo-well-light text-[#163C8C]">
+                <span className="font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                   {selectedFeatures.length}
                 </span>
               </button>
@@ -168,7 +166,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectFeaturesPreset('scores')}
-                  className="text-[11px] font-semibold text-[#1B449E] hover:underline"
+                  className="text-[11px] font-medium text-[#2563EB] hover:underline"
                 >
                   {t.sidebar.selectScoresPreset}
                 </button>
@@ -177,7 +175,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
 
             {featuresExpanded && (
               <>
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1.5 rounded-xl skeuo-well-light">
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-0.5">
                   {primaryList.map((col) => {
                     const active = selectedFeatures.includes(col.name);
                     return (
@@ -186,8 +184,10 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                         type="button"
                         aria-pressed={active}
                         onClick={() => onToggleFeature(col.name)}
-                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold ${
-                          active ? 'skeuo-pill-active' : 'skeuo-pill'
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors ${
+                          active
+                            ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
+                            : 'bg-white border-[#CBD5E1] text-[#64748B] hover:text-[#111827]'
                         }`}
                       >
                         {active && <Check className="w-3 h-3" />}
@@ -202,7 +202,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowOtherNumeric((v) => !v)}
-                      className="text-[11px] font-medium text-[#534D42] hover:text-[#1F242D] inline-flex items-center gap-1"
+                      className="text-[11px] text-[#64748B] hover:text-[#111827] inline-flex items-center gap-1"
                     >
                       {showOtherNumeric ? (
                         <ChevronDown className="w-3 h-3" />
@@ -216,7 +216,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                     </button>
 
                     {showOtherNumeric && (
-                      <div className="mt-2 flex flex-wrap gap-1.5 p-1.5 rounded-xl skeuo-well-light">
+                      <div className="mt-2 flex flex-wrap gap-1.5">
                         {extraList.map((col) => {
                           const active = selectedFeatures.includes(col.name);
                           return (
@@ -225,8 +225,10 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                               type="button"
                               aria-pressed={active}
                               onClick={() => onToggleFeature(col.name)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                                active ? 'skeuo-pill-active' : 'skeuo-pill'
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${
+                                active
+                                  ? 'bg-[#EFF6FF] border-[#93C5FD] text-[#1D4ED8]'
+                                  : 'bg-white border-[#CBD5E1] text-[#64748B] hover:text-[#111827]'
                               }`}
                             >
                               {active && <Check className="w-3 h-3" />}
@@ -240,7 +242,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 )}
 
                 {!hasMinFeatures && (
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#B91C1C] pt-1">
+                  <div className="flex items-center gap-1.5 text-xs text-[#DC2626] pt-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{t.sidebar.minFeaturesError}</span>
                   </div>
@@ -251,19 +253,19 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
         )}
 
         {/* 3. K-Means Parameters */}
-        <section className="space-y-3.5 pt-3.5 border-t border-[#CFC6B4] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[#534D42]">
+        <section className="space-y-3.5 pt-3.5 border-t border-[#E2E8F0]">
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
             {t.sidebar.kmeansTitle}
           </div>
 
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl skeuo-well">
+          <div className="grid grid-cols-2 gap-1 p-0.5 rounded-md bg-[#E2E8F0]">
             <button
               type="button"
               onClick={() => onConfigChange({ kMode: 'fixed' })}
-              className={`px-2 py-1.5 text-xs rounded-lg transition-all ${
+              className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                 config.kMode === 'fixed'
-                  ? 'skeuo-tab-active font-bold text-[#1F242D]'
-                  : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+                  ? 'bg-white text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]'
               }`}
             >
               {t.sidebar.kModeFixed}
@@ -271,10 +273,10 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
             <button
               type="button"
               onClick={() => onConfigChange({ kMode: 'range' })}
-              className={`px-2 py-1.5 text-xs rounded-lg transition-all ${
+              className={`px-2 py-1.5 text-xs font-medium rounded transition-colors ${
                 config.kMode === 'range'
-                  ? 'skeuo-tab-active font-bold text-[#1F242D]'
-                  : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+                  ? 'bg-white text-[#111827]'
+                  : 'text-[#475569] hover:text-[#111827]'
               }`}
             >
               {t.sidebar.kModeRange}
@@ -282,12 +284,12 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
           </div>
 
           {config.kMode === 'fixed' ? (
-            <div className="space-y-2 skeuo-card-soft rounded-xl p-3">
+            <div className="space-y-1.5 bg-white border border-[#E2E8F0] rounded-md p-3">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="k-slider" className="text-[#3C372E] font-semibold">
+                <label htmlFor="k-slider" className="text-[#334155] font-medium">
                   {t.sidebar.clustersK}
                 </label>
-                <span className="font-mono-num font-bold text-[#163C8C] skeuo-well-light px-2 py-0.5 rounded-md">
+                <span className="font-mono-num font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2 py-0.5 rounded">
                   K = {config.k}
                 </span>
               </div>
@@ -298,18 +300,18 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 max={maxAllowedK}
                 value={config.k}
                 onChange={(e) => onConfigChange({ k: Number(e.target.value) })}
-                className="w-full skeuo-slider cursor-pointer"
+                className="w-full accent-[#2563EB] cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] font-mono-num font-semibold text-[#6E6759]">
+              <div className="flex justify-between text-[10px] font-mono-num text-[#64748B]">
                 <span>2</span>
                 <span>{Math.round((2 + maxAllowedK) / 2)}</span>
                 <span>{maxAllowedK}</span>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-2.5 skeuo-card-soft rounded-xl p-3">
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="k-min" className="block text-[11px] font-semibold text-[#534D42] mb-1">
+                <label htmlFor="k-min" className="block text-[11px] text-[#475569] mb-1">
                   {t.sidebar.rangeFrom}
                 </label>
                 <input
@@ -322,11 +324,11 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                     const val = Math.max(2, Math.min(9, Number(e.target.value) || 2));
                     onConfigChange({ kMin: val, kMax: Math.max(val + 1, config.kMax) });
                   }}
-                  className="w-full font-mono-num text-xs font-semibold px-2.5 py-1.5 rounded-lg skeuo-input"
+                  className="w-full font-mono-num text-xs px-2.5 py-1.5 rounded-md border border-[#CBD5E1] bg-white"
                 />
               </div>
               <div>
-                <label htmlFor="k-max" className="block text-[11px] font-semibold text-[#534D42] mb-1">
+                <label htmlFor="k-max" className="block text-[11px] text-[#475569] mb-1">
                   {t.sidebar.rangeTo}
                 </label>
                 <input
@@ -342,22 +344,22 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                     );
                     onConfigChange({ kMax: val });
                   }}
-                  className="w-full font-mono-num text-xs font-semibold px-2.5 py-1.5 rounded-lg skeuo-input"
+                  className="w-full font-mono-num text-xs px-2.5 py-1.5 rounded-md border border-[#CBD5E1] bg-white"
                 />
               </div>
             </div>
           )}
 
-          <label className="flex items-start gap-2.5 text-xs text-[#3C372E] cursor-pointer skeuo-card-soft rounded-xl p-2.5">
+          <label className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer">
             <input
               type="checkbox"
               checked={config.standardize}
               onChange={(e) => onConfigChange({ standardize: e.target.checked })}
-              className="mt-0.5 rounded border-[#B7AD99] text-[#1B449E] accent-[#1B449E]"
+              className="mt-0.5 rounded border-[#CBD5E1] accent-[#2563EB]"
             />
             <span>
-              <span className="block font-semibold text-[#1F242D]">{t.sidebar.standardizeLabel}</span>
-              <span className="block text-[11px] text-[#534D42] mt-0.5 leading-snug">
+              <span className="block font-medium text-[#111827]">{t.sidebar.standardizeLabel}</span>
+              <span className="block text-[11px] text-[#64748B] mt-0.5 leading-snug">
                 {t.sidebar.standardizeHint}
               </span>
             </span>
@@ -368,7 +370,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="text-[11px] font-semibold text-[#534D42] hover:text-[#1F242D] inline-flex items-center gap-1"
+              className="text-[11px] font-medium text-[#64748B] hover:text-[#111827] inline-flex items-center gap-1"
             >
               {showAdvanced ? (
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -379,15 +381,15 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
             </button>
 
             {showAdvanced && (
-              <div className="mt-2.5 p-3 rounded-xl skeuo-card-soft space-y-2.5 text-xs">
+              <div className="mt-2.5 p-3 rounded-md bg-white border border-[#E2E8F0] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#534D42] font-medium">{t.sidebar.initMethod}</span>
+                  <span className="text-[#475569]">{t.sidebar.initMethod}</span>
                   <select
                     value={config.initMethod}
                     onChange={(e) =>
                       onConfigChange({ initMethod: e.target.value as 'kmeans++' | 'random' })
                     }
-                    className="rounded-lg skeuo-input px-2 py-1 text-xs font-medium"
+                    className="rounded border border-[#CBD5E1] bg-white px-2 py-1 text-xs"
                   >
                     <option value="kmeans++">{t.sidebar.kmeansPlusPlus}</option>
                     <option value="random">{t.sidebar.randomInit}</option>
@@ -395,13 +397,13 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#534D42] font-medium">{t.sidebar.missingLabel}</span>
+                  <span className="text-[#475569]">{t.sidebar.missingLabel}</span>
                   <select
                     value={config.missingStrategy}
                     onChange={(e) =>
                       onConfigChange({ missingStrategy: e.target.value as 'drop' | 'mean' })
                     }
-                    className="rounded-lg skeuo-input px-2 py-1 text-xs font-medium"
+                    className="rounded border border-[#CBD5E1] bg-white px-2 py-1 text-xs"
                   >
                     <option value="drop">{t.sidebar.missingDrop}</option>
                     <option value="mean">{t.sidebar.missingMean}</option>
@@ -409,13 +411,13 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#534D42] font-medium">{t.sidebar.delimiter}</span>
+                  <span className="text-[#475569]">{t.sidebar.delimiter}</span>
                   <select
                     value={delimiterChoice}
                     onChange={(e) =>
                       onDelimiterChange(e.target.value as 'auto' | ',' | ';' | '\t')
                     }
-                    className="rounded-lg skeuo-input px-2 py-1 text-xs font-medium"
+                    className="rounded border border-[#CBD5E1] bg-white px-2 py-1 text-xs"
                   >
                     <option value="auto">{t.sidebar.autoDetected}</option>
                     <option value=",">Comma (,)</option>
@@ -426,7 +428,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
 
                 <div className="grid grid-cols-3 gap-1.5 pt-1">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#534D42] mb-0.5">
+                    <label className="block text-[10px] text-[#64748B] mb-0.5">
                       {t.sidebar.rerunsLabel}
                     </label>
                     <input
@@ -439,11 +441,11 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                           nInit: Math.max(1, Math.min(30, Number(e.target.value) || 10)),
                         })
                       }
-                      className="w-full font-mono-num text-xs px-2 py-1 rounded-lg skeuo-input"
+                      className="w-full font-mono-num text-xs px-2 py-1 rounded border border-[#CBD5E1]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#534D42] mb-0.5">
+                    <label className="block text-[10px] text-[#64748B] mb-0.5">
                       {t.sidebar.maxIterLabel}
                     </label>
                     <input
@@ -457,11 +459,11 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                           maxIterations: Math.max(10, Math.min(1000, Number(e.target.value) || 300)),
                         })
                       }
-                      className="w-full font-mono-num text-xs px-2 py-1 rounded-lg skeuo-input"
+                      className="w-full font-mono-num text-xs px-2 py-1 rounded border border-[#CBD5E1]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#534D42] mb-0.5">
+                    <label className="block text-[10px] text-[#64748B] mb-0.5">
                       {t.sidebar.seedLabel}
                     </label>
                     <input
@@ -471,7 +473,7 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
                       onChange={(e) =>
                         onConfigChange({ seed: Math.max(0, Number(e.target.value) || 42) })
                       }
-                      className="w-full font-mono-num text-xs px-2 py-1 rounded-lg skeuo-input"
+                      className="w-full font-mono-num text-xs px-2 py-1 rounded border border-[#CBD5E1]"
                     />
                   </div>
                 </div>
@@ -481,20 +483,20 @@ export const SidebarConfig: React.FC<SidebarConfigProps> = ({
         </section>
       </div>
 
-      {/* Clear Pre-Run Summary + Primary Tactile Action */}
-      <div className="p-4 bg-gradient-to-b from-[#FAF8F2] to-[#ECE6D8] border-t border-[#C8BFA9] shrink-0 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+      {/* Clear Pre-Run Summary + Primary Action */}
+      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0 space-y-2">
         <div
-          className="text-[11px] font-mono-num text-[#534D42] leading-snug skeuo-well-light rounded-lg px-2.5 py-1.5"
+          className="text-[11px] font-mono-num text-[#475569] leading-snug"
           title={summaryLine}
         >
-          <span className="font-sans font-semibold text-[#1F242D]">{t.sidebar.configSummaryLabel}:</span>{' '}
+          <span className="font-sans font-medium text-[#111827]">{t.sidebar.configSummaryLabel}:</span>{' '}
           {summaryLine}
         </div>
         <button
           type="button"
           disabled={!dataset || !hasMinFeatures || isComputing}
           onClick={onRunAction}
-          className="w-full skeuo-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold disabled:opacity-45 disabled:cursor-not-allowed"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#1D4ED8] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
         >
           {isComputing ? (
             <>

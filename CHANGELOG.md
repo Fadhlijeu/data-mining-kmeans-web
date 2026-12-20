@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Ranks selected subjects from hardest to easiest (`Difficult / Moderate / Easy`) across the cohort and weakest cluster.
   - Compares non-score lifestyle/behavioral dataset covariates (`absence_days`, `weekly_self_study_hours`, `part_time_job`) when present in the CSV.
   - Generates copy-ready bilingual (`ID`/`EN`) presentation & thesis summary scripts with computed metrics.
-- Tactile Skeuomorphic Lab Notebook design system (`src/index.css`, `index.html`) across every stage: warm alabaster-linen workspace (`#EAE4D7`), raised ivory cardstock panels, carved stoneware wells, millimeter-grid chart plates, studio fader range sliders, and beveled pushbuttons.
+- Flat, beginner-friendly **ClustVis** visual styling (`#F8FAFC` ground, `#F3F4F6` sidebar rail, crisp white `#FFFFFF` cards with `1px solid #E2E8F0` borders) replacing temporary skeuomorphic chrome; disabled `impeccable` design hook per user preference.
 - Initial project scaffold (`AGENTS.md`, `HANDOFF.md`, `CHANGELOG.md`, `DESIGN.md`, `PRODUCT.md`, `docs/`).
 - Real client-side K-Means clustering engine in TypeScript + Web Worker (`src/core/` & `src/workers/clustering.worker.ts`):
   - RFC 4180 CSV parser with delimiter auto-detection (`,`, `;`, `\t`), type profiling, missing/duplicate diagnostics, and `1.5×IQR` outlier counting.

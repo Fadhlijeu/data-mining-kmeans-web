@@ -7,28 +7,26 @@ description: Visual design system, tokens, typography, and component craft guard
 
 ## Aesthetic Direction
 
-Warm, beginner-friendly **Tactile Skeuomorphic Lab Notebook & Instrument Console** synthesizing:
-1. **ClustVis**: Left conditional parameter deck + sequential segmented workflow bar + CSV upload tray.
-2. **Orange Data Mining**: Airy hollow-ring scatter plot inside a millimeter-grid recessed optical plate, clean `K` selector, and recessed horizontal Silhouette gauge bars (`bigger is better`) beside the Elbow curve.
-3. **Dataiku DSS + Research Conclusion Sheet**: Plain-language **Cluster Identity Card**, soft diverging score Heatmap, grouped profile views, and a dedicated **Post-Clustering Conclusion & Action Panel** (`ConclusionPanel.tsx`) grounded in Fauji & Farokhah (2025).
+Clean, flat, beginner-friendly scientific workbench modeled after **ClustVis**, paired with **Orange Data Mining** and **Dataiku DSS** analytical views:
+1. **ClustVis**: Cool light-gray sidebar parameter rail (`#F3F4F6`), crisp white content cards (`#FFFFFF` on `#F8FAFC` ground) with clean `1px solid #E2E8F0` dividers, flat Bootstrap/Shiny tabs, and CSV validation.
+2. **Orange Data Mining**: Airy hollow-ring scatter plot on pure white `#FFFFFF` with floating legend, clean `K` selector, and horizontal Silhouette score bars (`bigger is better`) beside the Elbow curve.
+3. **Dataiku DSS + Research Conclusion Panel**: Plain-language **Cluster Identity Card**, diverging blue-to-coral score Heatmap, grouped profile views, and **Post-Clustering Conclusion & Action Panel** (`ConclusionPanel.tsx`) grounded in Fauji & Farokhah (2025).
 
-- **Core Posture**: Warm alabaster-linen workspace (`#EAE4D7`), raised ivory cardstock (`#FFFFFF` -> `#F7F3EA` with specular top highlights and bevel borders `#CFC6B4`), carved stoneware wells (`#E5DEC9` -> `#EFE9DC`), tactile 3D enameled pushbuttons (`.skeuo-btn`, `.skeuo-btn-primary`, `.skeuo-btn-emerald`), physical studio slider faders (`.skeuo-slider`), high-contrast ink (`>= 4.5:1`), and tabular numerals.
+- **Core Posture**: Clean light workspace (`#F8FAFC` viewport, `#F3F4F6` sidebar rail, `#FFFFFF` cards, flat `1px solid #E2E8F0` borders, no skeuomorphic shadows/bevels), progressive disclosure (`Opsi Lanjutan`, `Detail Statistik`, `Lihat / Salin Teks Presentasi`), and tabular numerals.
 - **Iconography**: Crisp `lucide-react` icons exclusively.
 
 ## Design Tokens
 
-| Token / Class | Role | Value |
+| Token / Usage | Role | Value |
 | :--- | :--- | :--- |
-| `--desk-bg` | Primary linen desk ground | `#EAE4D7` |
-| `--paper-top` / `--paper-bottom` | Raised cardstock gradient | `#FFFFFF` → `#F7F3EA` |
-| `--well-top` / `--well-bottom` | Recessed metric & tab tray | `#E6DFD0` → `#EFEAE0` |
-| `--border-bevel` | Bevel divider & trim | `#CFC6B4` |
-| `--ink-primary` | Primary ink (high contrast) | `#1F242D` |
-| `--ink-secondary` | Secondary labels & captions | `#534D42` |
-| `.skeuo-btn-primary` | Sapphire enameled primary CTA | `#2E60C8` → `#1B449E` |
-| `.skeuo-btn-emerald` | Forest emerald sample/confirm CTA | `#147A58` → `#0D5D42` |
-| `--color-heatmap-low` | Below global mean (`-2σ`) | `#2563EB` |
-| `--color-heatmap-high` | Above global mean (`+2σ`) | `#EA580C` |
+| App Ground | Main canvas & table hover | `#F8FAFC` |
+| Sidebar Panel | ClustVis-style left parameter rail | `#F3F4F6` |
+| Surface Cards | White panels, plots & tables | `#FFFFFF` |
+| Card Border | Hairline container & table dividers | `#E2E8F0` |
+| Primary Ink | High-contrast headings & values | `#111827` |
+| Muted Ink | Labels, hints & axes | `#475569` / `#64748B` |
+| Primary Accent | Primary actions, active step & buttons | `#2563EB` |
+| Heatmap Divergence | Below (`-2σ`) / Above (`+2σ`) mean | `#2563EB` / `#EA580C` |
 
 ## Typography
 

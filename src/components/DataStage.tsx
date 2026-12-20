@@ -99,14 +99,14 @@ export const DataStage: React.FC<DataStageProps> = ({
   if (!dataset) {
     return (
       <div className="p-6 lg:p-12 max-w-3xl mx-auto">
-        <div className="skeuo-card rounded-2xl p-8">
-          <h2 className="text-2xl font-bold tracking-tight text-[#1F242D]">
+        <div className="bg-white border border-[#E2E8F0] rounded-lg p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-[#111827]">
             {t.dataStage.emptyTitle}
           </h2>
-          <p className="mt-2 text-sm text-[#534D42] leading-relaxed">{t.dataStage.emptyDesc}</p>
+          <p className="mt-2 text-sm text-[#475569] leading-relaxed">{t.dataStage.emptyDesc}</p>
 
           {parseError && (
-            <div className="mt-4 p-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] text-sm text-[#991B1B] shadow-inner">
+            <div className="mt-4 p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
               {parseError}
             </div>
           )}
@@ -124,10 +124,10 @@ export const DataStage: React.FC<DataStageProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
             }}
-            className={`mt-6 border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all ${
+            className={`mt-6 border-2 border-dashed rounded-lg p-10 text-center cursor-pointer transition-colors ${
               isDragging
-                ? 'border-[#2E60C8] bg-[#EFF6FF] shadow-inner'
-                : 'skeuo-well border-[#BEB49F] hover:border-[#2E60C8]'
+                ? 'border-[#2563EB] bg-[#EFF6FF]'
+                : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#94A3B8]'
             }`}
           >
             <input
@@ -141,23 +141,23 @@ export const DataStage: React.FC<DataStageProps> = ({
                 e.target.value = '';
               }}
             />
-            <div className="w-12 h-12 rounded-2xl skeuo-btn-primary flex items-center justify-center mx-auto">
+            <div className="w-11 h-11 rounded-full bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center mx-auto border border-[#BFDBFE]">
               <Upload className="w-5 h-5" />
             </div>
-            <p className="mt-3.5 text-sm font-bold text-[#1F242D]">
+            <p className="mt-3 text-sm font-semibold text-[#111827]">
               {t.dataStage.dropzoneTitle}
             </p>
-            <p className="mt-1 text-xs text-[#534D42]">{t.dataStage.dropzoneMeta}</p>
+            <p className="mt-1 text-xs text-[#64748B]">{t.dataStage.dropzoneMeta}</p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DCD4C3]">
-            <p className="text-[11px] text-[#534D42] max-w-md leading-relaxed">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E2E8F0]">
+            <p className="text-[11px] text-[#64748B] max-w-md leading-relaxed">
               {t.dataStage.scAttribution}{' '}
               <a
                 href="https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[#1B449E] font-medium underline hover:text-[#163C8C]"
+                className="text-[#2563EB] underline hover:text-[#1D4ED8]"
               >
                 {t.dataStage.scAttributionLink}
               </a>
@@ -166,12 +166,12 @@ export const DataStage: React.FC<DataStageProps> = ({
               type="button"
               disabled={loadingBenchmark}
               onClick={onLoadBenchmark}
-              className="skeuo-btn-emerald inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold disabled:opacity-50 shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-[#111827] text-white text-sm font-semibold hover:bg-[#1E293B] disabled:opacity-50 transition-colors shrink-0"
             >
               {loadingBenchmark ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
-                <FileSpreadsheet className="w-4 h-4" />
+                <FileSpreadsheet className="w-4 h-4 text-[#34D399]" />
               )}
               <span>{t.dataStage.loadScButton}</span>
             </button>
@@ -184,41 +184,39 @@ export const DataStage: React.FC<DataStageProps> = ({
   return (
     <div className="p-5 lg:p-7 max-w-6xl mx-auto space-y-6">
       {parseError && (
-        <div className="p-3 rounded-xl border border-[#FCA5A5] bg-[#FEF2F2] text-sm text-[#991B1B]">
+        <div className="p-3 rounded-md border border-[#FECACA] bg-[#FEF2F2] text-sm text-[#991B1B]">
           {parseError}
         </div>
       )}
 
-      {/* Clear Stage Header + Tactile Rocker Switch */}
+      {/* Clear Stage Header + View Mode Switch */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-xl font-bold tracking-tight text-[#1F242D]">
+            <h2 className="text-xl font-bold tracking-tight text-[#111827]">
               {t.dataStage.pageTitle}
             </h2>
             {dataset.totalMissingCells === 0 ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E6F7F1] border border-[#8FD4BC] text-[#065F46] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46]">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {t.dataStage.readinessOk}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FEF3C7] border border-[#E5C158] text-[#854D0E] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]">
                 <AlertTriangle className="w-3.5 h-3.5" />
                 {t.dataStage.readinessWarn}
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-[#534D42]">{t.dataStage.pageSubtitle}</p>
+          <p className="mt-1 text-sm text-[#475569]">{t.dataStage.pageSubtitle}</p>
         </div>
 
-        <div className="inline-flex rounded-xl skeuo-well p-1 text-xs shrink-0 gap-1">
+        <div className="inline-flex rounded-md border border-[#CBD5E1] bg-white p-0.5 text-xs shrink-0">
           <button
             type="button"
             onClick={() => setViewMode('summary')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              viewMode === 'summary'
-                ? 'skeuo-tab-active font-bold text-[#163C8C]'
-                : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+              viewMode === 'summary' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#64748B]'
             }`}
           >
             {t.dataStage.viewSummary}
@@ -226,10 +224,8 @@ export const DataStage: React.FC<DataStageProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('preview')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              viewMode === 'preview'
-                ? 'skeuo-tab-active font-bold text-[#163C8C]'
-                : 'text-[#534D42] font-medium hover:text-[#1F242D]'
+            className={`px-3 py-1.5 rounded font-medium transition-colors ${
+              viewMode === 'preview' ? 'bg-[#EFF6FF] text-[#1D4ED8]' : 'text-[#64748B]'
             }`}
           >
             {t.dataStage.viewPreview}
@@ -237,50 +233,44 @@ export const DataStage: React.FC<DataStageProps> = ({
         </div>
       </header>
 
-      {/* Unified Tactile Quality Plaque Strip */}
-      <section className="skeuo-card rounded-2xl grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#DDD5C5]">
+      {/* Unified Dataset Quality Strip */}
+      <section className="bg-white border border-[#E2E8F0] rounded-lg grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#534D42]">
-            {t.dataStage.metricRows}
-          </div>
-          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#1F242D]">
+          <div className="text-[11px] font-medium text-[#64748B]">{t.dataStage.metricRows}</div>
+          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#111827]">
             {formatInt(dataset.rowCount)}
           </div>
         </div>
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#534D42]">
+          <div className="text-[11px] font-medium text-[#64748B]">
             {t.dataStage.metricActiveFeatures}
           </div>
-          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#1B449E]">
+          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#2563EB]">
             {selectedFeatures.length}
-            <span className="text-xs font-normal text-[#6E6759]">/{dataset.columnCount}</span>
+            <span className="text-xs font-normal text-[#94A3B8]">/{dataset.columnCount}</span>
           </div>
         </div>
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#534D42]">
-            {t.dataStage.metricMissing}
-          </div>
+          <div className="text-[11px] font-medium text-[#64748B]">{t.dataStage.metricMissing}</div>
           <div
             className={`mt-0.5 text-lg font-bold font-mono-num ${
-              dataset.totalMissingCells === 0 ? 'text-[#0D7A58]' : 'text-[#B45309]'
+              dataset.totalMissingCells === 0 ? 'text-[#059669]' : 'text-[#D97706]'
             }`}
           >
             {formatInt(dataset.totalMissingCells)}
           </div>
         </div>
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#534D42]">
+          <div className="text-[11px] font-medium text-[#64748B]">
             {t.dataStage.metricDuplicates}
           </div>
-          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#1F242D]">
+          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#111827]">
             {formatInt(dataset.duplicateRowCount)}
           </div>
         </div>
         <div className="px-4 py-3.5 col-span-2 sm:col-span-1">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#534D42]">
-            {t.dataStage.metricOutliers}
-          </div>
-          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#1F242D]">
+          <div className="text-[11px] font-medium text-[#64748B]">{t.dataStage.metricOutliers}</div>
+          <div className="mt-0.5 text-lg font-bold font-mono-num text-[#111827]">
             {formatInt(totalOutliers)}
           </div>
         </div>
@@ -288,27 +278,27 @@ export const DataStage: React.FC<DataStageProps> = ({
 
       {viewMode === 'summary' ? (
         <div className="space-y-5">
-          {/* Active Features Visual Meter Gauge */}
+          {/* Active Features Visual Profile */}
           {activeFeatureCols.length > 0 && (
-            <section className="skeuo-card rounded-2xl p-5 space-y-3.5">
+            <section className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-bold text-[#1F242D]">
+                  <h3 className="text-sm font-semibold text-[#111827]">
                     {t.dataStage.subjectFocusTitle}
                   </h3>
-                  <p className="text-xs text-[#534D42]">{t.dataStage.subjectFocusSub}</p>
+                  <p className="text-xs text-[#64748B]">{t.dataStage.subjectFocusSub}</p>
                 </div>
                 <button
                   type="button"
                   onClick={onOpenSidebar}
-                  className="lg:hidden skeuo-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#3C372E]"
+                  className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#CBD5E1] bg-white text-xs font-medium text-[#334155]"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>{t.dataStage.manageFeaturesBtn}</span>
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5">
                 {activeFeatureCols.map((col) => {
                   const mean = col.mean ?? 0;
                   const min = col.min ?? 0;
@@ -319,22 +309,22 @@ export const DataStage: React.FC<DataStageProps> = ({
                   const meanPct = Math.max(0, Math.min(100, (mean / scaleTop) * 100));
                   return (
                     <div key={col.name} className="flex items-center gap-3 text-xs">
-                      <span className="w-24 font-semibold text-[#1F242D] truncate">
+                      <span className="w-24 font-medium text-[#111827] truncate">
                         {formatFeatureLabel(col.name)}
                       </span>
-                      <div className="relative flex-1 h-3 skeuo-well rounded-full overflow-hidden">
+                      <div className="relative flex-1 h-2.5 bg-[#F1F5F9] rounded-full overflow-hidden">
                         <div
-                          className="absolute top-0 bottom-0 bg-gradient-to-b from-[#93C5FD] to-[#60A5FA] rounded-full opacity-75"
+                          className="absolute top-0 bottom-0 bg-[#BFDBFE] rounded-full"
                           style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                         />
                         <div
-                          className="absolute top-0 bottom-0 w-2 bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] rounded-full shadow-xs"
-                          style={{ left: `calc(${meanPct}% - 4px)` }}
+                          className="absolute top-0 bottom-0 w-1.5 bg-[#2563EB] rounded-full"
+                          style={{ left: `calc(${meanPct}% - 3px)` }}
                           title={`Mean: ${formatNumber(mean, 1)}`}
                         />
                       </div>
-                      <span className="w-28 text-right font-mono-num text-[11px] text-[#534D42] shrink-0">
-                        <strong className="text-[#1F242D]">{formatNumber(mean, 1)}</strong> ({formatNumber(min, 0)}–{formatNumber(max, 0)})
+                      <span className="w-28 text-right font-mono-num text-[11px] text-[#475569] shrink-0">
+                        <strong className="text-[#111827]">{formatNumber(mean, 1)}</strong> ({formatNumber(min, 0)}–{formatNumber(max, 0)})
                       </span>
                     </div>
                   );
@@ -343,18 +333,18 @@ export const DataStage: React.FC<DataStageProps> = ({
             </section>
           )}
 
-          {/* Read-only Ledger Schema Table */}
-          <section className="skeuo-card rounded-2xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#D5CCBA] flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-[#FAF8F2] to-[#EFE9DC]">
-              <span className="text-xs font-bold text-[#3C372E]">
+          {/* Read-only Schema Table */}
+          <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC]">
+              <span className="text-xs font-semibold text-[#334155]">
                 {t.dataStage.viewSummary}
               </span>
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#534D42] cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-xs text-[#64748B] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={showTechStats}
                   onChange={(e) => setShowTechStats(e.target.checked)}
-                  className="rounded border-[#B7AD99] accent-[#1B449E]"
+                  className="rounded border-[#CBD5E1] accent-[#2563EB]"
                 />
                 <span>{t.dataStage.showTechStats}</span>
               </label>
@@ -363,28 +353,28 @@ export const DataStage: React.FC<DataStageProps> = ({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#DCD4C3] bg-[#F8F5EC] text-[#534D42]">
-                    <th className="py-2.5 px-4 font-semibold">{t.dataStage.colName}</th>
-                    <th className="py-2.5 px-4 font-semibold">{t.dataStage.colStatus}</th>
-                    <th className="py-2.5 px-4 font-semibold">{t.dataStage.colType}</th>
-                    <th className="py-2.5 px-4 font-semibold text-right">{t.dataStage.colMean}</th>
-                    <th className="py-2.5 px-4 font-semibold text-right">{t.dataStage.colRange}</th>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#64748B]">
+                    <th className="py-2.5 px-4 font-medium">{t.dataStage.colName}</th>
+                    <th className="py-2.5 px-4 font-medium">{t.dataStage.colStatus}</th>
+                    <th className="py-2.5 px-4 font-medium">{t.dataStage.colType}</th>
+                    <th className="py-2.5 px-4 font-medium text-right">{t.dataStage.colMean}</th>
+                    <th className="py-2.5 px-4 font-medium text-right">{t.dataStage.colRange}</th>
                     {showTechStats && (
                       <>
-                        <th className="py-2.5 px-4 font-semibold text-right">
+                        <th className="py-2.5 px-4 font-medium text-right">
                           {t.dataStage.colMedianIqr}
                         </th>
-                        <th className="py-2.5 px-4 font-semibold text-right">
+                        <th className="py-2.5 px-4 font-medium text-right">
                           {t.dataStage.colMissing}
                         </th>
-                        <th className="py-2.5 px-4 font-semibold text-right">
+                        <th className="py-2.5 px-4 font-medium text-right">
                           {t.dataStage.colOutliers}
                         </th>
                       </>
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EAE4D7]">
+                <tbody className="divide-y divide-[#F1F5F9]">
                   {dataset.columns.map((col) => {
                     const isSelected = selectedFeatures.includes(col.name);
                     const statusLabel = isSelected
@@ -397,49 +387,51 @@ export const DataStage: React.FC<DataStageProps> = ({
                     return (
                       <tr
                         key={col.name}
-                        className={isSelected ? 'bg-[#EFF6FF]/45' : 'hover:bg-[#F9F6EE]'}
+                        className={isSelected ? 'bg-[#EFF6FF]/40' : 'hover:bg-[#F8FAFC]'}
                       >
-                        <td className="py-2.5 px-4 font-semibold text-[#1F242D]">
+                        <td className="py-2.5 px-4 font-medium text-[#111827]">
                           {formatFeatureLabel(col.name)}{' '}
-                          <span className="text-[11px] text-[#6E6759] font-normal">
+                          <span className="text-[11px] text-[#94A3B8] font-normal">
                             ({col.name})
                           </span>
                         </td>
                         <td className="py-2.5 px-4">
                           <span
-                            className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
-                              isSelected ? 'skeuo-pill-active' : 'skeuo-well-light text-[#534D42]'
+                            className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                              isSelected
+                                ? 'bg-[#DBEAFE] text-[#1E40AF]'
+                                : 'bg-[#F1F5F9] text-[#64748B]'
                             }`}
                           >
                             {statusLabel}
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 text-[#534D42]">
+                        <td className="py-2.5 px-4 text-[#475569]">
                           {t.dataStage.typeLabels[col.kind]}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-num font-semibold text-[#1F242D]">
+                        <td className="py-2.5 px-4 text-right font-mono-num text-[#111827]">
                           {col.mean !== undefined
                             ? formatNumber(col.mean, 1)
                             : `${col.uniqueCount} unik`}
                         </td>
-                        <td className="py-2.5 px-4 text-right font-mono-num text-[#534D42]">
+                        <td className="py-2.5 px-4 text-right font-mono-num text-[#475569]">
                           {col.min !== undefined && col.max !== undefined
                             ? `${formatNumber(col.min, 0)} – ${formatNumber(col.max, 0)}`
                             : '—'}
                         </td>
                         {showTechStats && (
                           <>
-                            <td className="py-2.5 px-4 text-right font-mono-num text-[#534D42]">
+                            <td className="py-2.5 px-4 text-right font-mono-num text-[#475569]">
                               {col.median !== undefined &&
                               col.q1 !== undefined &&
                               col.q3 !== undefined
                                 ? `${formatNumber(col.median, 1)} (${formatNumber(col.q1, 0)}–${formatNumber(col.q3, 0)})`
                                 : '—'}
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono-num text-[#534D42]">
+                            <td className="py-2.5 px-4 text-right font-mono-num text-[#475569]">
                               {col.missingCount}
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono-num text-[#534D42]">
+                            <td className="py-2.5 px-4 text-right font-mono-num text-[#475569]">
                               {col.outlierCount !== undefined ? formatInt(col.outlierCount) : '—'}
                             </td>
                           </>
@@ -453,11 +445,11 @@ export const DataStage: React.FC<DataStageProps> = ({
           </section>
         </div>
       ) : (
-        <section className="skeuo-card rounded-2xl overflow-hidden">
-          <div className="px-5 py-3 border-b border-[#D5CCBA] bg-gradient-to-b from-[#FAF8F2] to-[#EFE9DC] flex flex-wrap items-center justify-between gap-3">
+        <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+          <div className="px-5 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#6E6759] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -466,24 +458,24 @@ export const DataStage: React.FC<DataStageProps> = ({
                     setPage(0);
                   }}
                   placeholder={t.dataStage.searchPlaceholder}
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-lg skeuo-input w-60"
+                  className="pl-8 pr-3 py-1.5 text-xs rounded-md border border-[#CBD5E1] bg-white w-60"
                 />
               </div>
 
               {hasHiddenSensitiveCols && (
-                <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#534D42] cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-xs text-[#64748B] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showSensitiveCols}
                     onChange={(e) => onToggleSensitiveCols(e.target.checked)}
-                    className="rounded border-[#B7AD99] accent-[#1B449E]"
+                    className="rounded border-[#CBD5E1] accent-[#2563EB]"
                   />
                   <span>{t.dataStage.showSensitiveCols}</span>
                 </label>
               )}
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[#534D42] font-mono-num">
+            <div className="flex items-center gap-2 text-xs text-[#64748B] font-mono-num">
               <span>
                 {t.dataStage.showingRows} {filteredRows.length === 0 ? 0 : safePage * pageSize + 1}–
                 {Math.min(filteredRows.length, (safePage + 1) * pageSize)} {t.dataStage.of}{' '}
@@ -493,7 +485,7 @@ export const DataStage: React.FC<DataStageProps> = ({
                 type="button"
                 disabled={safePage === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="skeuo-btn px-2.5 py-1 rounded-lg disabled:opacity-40 font-bold"
+                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40"
               >
                 ‹
               </button>
@@ -501,7 +493,7 @@ export const DataStage: React.FC<DataStageProps> = ({
                 type="button"
                 disabled={safePage >= totalPages - 1}
                 onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="skeuo-btn px-2.5 py-1 rounded-lg disabled:opacity-40 font-bold"
+                className="px-2 py-1 rounded border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] disabled:opacity-40"
               >
                 ›
               </button>
@@ -511,15 +503,15 @@ export const DataStage: React.FC<DataStageProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#DCD4C3] bg-[#F8F5EC] text-[#534D42]">
-                  <th className="py-2.5 px-3 font-mono-num text-[#6E6759] w-10">#</th>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[#475569]">
+                  <th className="py-2.5 px-3 font-mono-num text-[#94A3B8] w-10">#</th>
                   {visibleHeaders.map((header) => {
                     const isFeature = selectedFeatures.includes(header);
                     return (
                       <th
                         key={header}
-                        className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
-                          isFeature ? 'bg-[#E8F0FE] text-[#163C8C]' : ''
+                        className={`py-2.5 px-3 font-medium whitespace-nowrap ${
+                          isFeature ? 'bg-[#EFF6FF] text-[#1D4ED8]' : ''
                         }`}
                       >
                         {header}
@@ -528,17 +520,17 @@ export const DataStage: React.FC<DataStageProps> = ({
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EAE4D7]">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {pagedRows.map(({ idx, row }) => (
-                  <tr key={idx} className="hover:bg-[#F9F6EE]">
-                    <td className="py-2 px-3 font-mono-num text-[#6E6759]">{idx + 1}</td>
+                  <tr key={idx} className="hover:bg-[#F8FAFC]">
+                    <td className="py-2 px-3 font-mono-num text-[#94A3B8]">{idx + 1}</td>
                     {visibleHeaders.map((header) => {
                       const isFeature = selectedFeatures.includes(header);
                       return (
                         <td
                           key={header}
                           className={`py-2 px-3 whitespace-nowrap ${
-                            isFeature ? 'font-mono-num font-medium text-[#1F242D]' : 'text-[#534D42]'
+                            isFeature ? 'font-mono-num text-[#111827]' : 'text-[#475569]'
                           }`}
                         >
                           {row[header] || '—'}
@@ -554,13 +546,13 @@ export const DataStage: React.FC<DataStageProps> = ({
       )}
 
       {isScDataset && (
-        <p className="text-[11px] text-[#534D42] leading-relaxed">
+        <p className="text-[11px] text-[#64748B] leading-relaxed">
           {t.dataStage.scAttribution}{' '}
           <a
             href="https://www.slingacademy.com/article/student-scores-sample-data-csv-json-xlsx-xml/"
             target="_blank"
             rel="noreferrer"
-            className="text-[#1B449E] font-medium underline hover:text-[#163C8C]"
+            className="text-[#2563EB] underline hover:text-[#1D4ED8]"
           >
             {t.dataStage.scAttributionLink}
           </a>
